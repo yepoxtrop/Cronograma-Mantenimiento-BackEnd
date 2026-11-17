@@ -11,11 +11,11 @@ import { Device } from "../../classes/device";
  * @returns Los dispositivos encontrados, incluyendo marca, modelo y ubicación.
  * @throws {Error} Si ocurre un error al consultar la base de datos.
  */
-export async function search_devices(filters: DeviceFilters = {}): Promise<any>  {
+export async function searchDevices(filters: DeviceFilters = {}): Promise<any>  {
     const {serial, shield, model, brand, location} = filters;
     try{    
         
-        let query = db.orm.public.Device;
+        let query = await db.orm.public.Device;
         
         if (serial){
             query = query.where((device) =>

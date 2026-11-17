@@ -1,3 +1,16 @@
+import type { Models } from "../prisma/contract";
+
+type MaintenanceData = Pick<Models.public_Maintenance,
+    "dateEnd" | "dateStart" | "description" | "id" | "idDevice" |
+    "idFinalStatus" | "idInitialStatus" | "idTechnician" | "idTypeMaintenance" |
+    "isFinalized" | "observations"
+>;
+
+type TaskData = Pick<Models.public_Task,
+    "dateEnding" | "dateStart" | "description" | "id" | "idDevice" |
+    "idTechnician" | "idTypeTask" | "observations" | "title"
+>;
+
 export interface DeviceData {
     id?: number;
     idBrand?: number;
@@ -20,6 +33,9 @@ export interface DeviceData {
     dateCreation2?: Date | null;
     desktopName?: string;
     isDomain?: boolean;
+    supplier?: string | null;
+    maintenances?: MaintenanceData[];
+    tasks?: TaskData[];
 }
 
 export class Device implements DeviceData {
@@ -44,6 +60,9 @@ export class Device implements DeviceData {
     dateCreation2?: Date | null;
     desktopName?: string;
     isDomain?: boolean;
+    supplier?: string | null;
+    maintenances?: MaintenanceData[];
+    tasks?: TaskData[];
 
     constructor(data: DeviceData) {
         this.brand = data.brand;
