@@ -2,6 +2,7 @@ import {app} from "./app";
 import {searchDetailDevice} from "./modules/device/search_detail_device";
 import {searchDevices} from './modules/device/search_devices';
 import { DeviceFilters } from "./classes/device_filter";
+import {bookDevice} from "./modules/sheetlife/sheetlife_device";
 
 import fs from "fs/promises";
 import path from "path";
@@ -33,8 +34,14 @@ app.listen(3000, () => {
 
     const detailDevice = searchDetailDevice('6386')
     .then((result) => {
-        console.log("Search detail device result:", result);
+        //console.log("Search detail device result:", result);
+        bookDevice(result)
+        .then((result2)=>{
+            console.log(result2)
+        })
     })
+
+    
 
     
 });
