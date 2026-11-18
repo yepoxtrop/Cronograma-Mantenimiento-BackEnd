@@ -1,10 +1,13 @@
 node_modules/
 dist/
-.logs/
-.reports/
+
 .env
 *.csv
 *.csv
 *.log
 *.txt
 *.xlsx
+*.png
+*.jpg
+*.jpg
+*.pdf
