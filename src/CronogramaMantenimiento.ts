@@ -20,28 +20,4 @@ app.listen(3000, () => {
     }catch(e){
         console.log('La carpeta existe')
     }
-    
-    // const paramsDevice = new DeviceFilters({
-    //     serial: 'MXL2180Y5Z', 
-    //     shield: '3',
-    //     brand: 'HP',
-    //     location: 'BODEGA CALLE 78'
-    // });
-    // search_devices(paramsDevice)
-    // .then((result) => {
-    //     console.log("Search detail device result:", result);
-    // })
-
-    const detailDevice = searchDetailDevice('6386')
-    .then((result) => {
-        //console.log("Search detail device result:", result);
-        bookDevice(result)
-        .then((result2)=>{
-            console.log(result2)
-        })
-    })
-
-    
-
-    
 });
