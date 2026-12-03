@@ -1,0 +1,9 @@
+﻿id;estado;observacion
+1;ALISTAMIENTO;Activo en proceso de preparación, configuración o validación antes de ser entregado o puesto en operación.
+2;BAJA;Activo retirado de forma definitiva del inventario institucional por obsolescencia, daño o disposición final.
+3;DISPONIBLE;Activo en condiciones de uso que se encuentra libre para asignación o reasignación.
+4;EN PROCESO DE BAJA;Activo pendiente de aprobación, documentación o ejecución del procedimiento de retiro definitivo.
+5;EN SITIO;Activo ubicado físicamente en una sede o área específica, sin asignación directa a un responsable.
+6;ASIGNADO;Activo entregado y asociado a un usuario, cargo o dependencia para el desarrollo de sus funciones.
+7;EN DIAGNÓSTICO;Activo en evaluación técnica para determinar su estado, funcionamiento o necesidad de intervención.
+8;EN REPARACION;Activo sometido a mantenimiento correctivo o reparación para restablecer sus condiciones operativas.

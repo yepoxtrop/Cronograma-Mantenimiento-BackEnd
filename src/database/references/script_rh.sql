@@ -1,0 +1,1946 @@
+﻿USE [master]
+GO
+/****** Object:  Database [RRHH_Core]    Script Date: 30/11/2026 12:40:34 p. m. ******/
+IF DB_ID(N'RRHH_Core') IS NULL
+BEGIN
+    CREATE DATABASE [RRHH_Core]
+        CONTAINMENT = NONE
+        WITH CATALOG_COLLATION = DATABASE_DEFAULT
+END
+GO
+ALTER DATABASE [RRHH_Core] SET COMPATIBILITY_LEVEL = 150
+GO
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [RRHH_Core].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+ALTER DATABASE [RRHH_Core] SET ANSI_NULL_DEFAULT OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET ANSI_NULLS OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET ANSI_PADDING OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET ANSI_WARNINGS OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET ARITHABORT OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET AUTO_CLOSE OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET AUTO_SHRINK OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET AUTO_UPDATE_STATISTICS ON 
+GO
+ALTER DATABASE [RRHH_Core] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET CURSOR_DEFAULT  GLOBAL 
+GO
+ALTER DATABASE [RRHH_Core] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET NUMERIC_ROUNDABORT OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET QUOTED_IDENTIFIER OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET RECURSIVE_TRIGGERS OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET  DISABLE_BROKER 
+GO
+ALTER DATABASE [RRHH_Core] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET TRUSTWORTHY OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET PARAMETERIZATION SIMPLE 
+GO
+ALTER DATABASE [RRHH_Core] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET HONOR_BROKER_PRIORITY OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET RECOVERY FULL 
+GO
+ALTER DATABASE [RRHH_Core] SET  MULTI_USER 
+GO
+ALTER DATABASE [RRHH_Core] SET PAGE_VERIFY CHECKSUM  
+GO
+ALTER DATABASE [RRHH_Core] SET DB_CHAINING OFF 
+GO
+ALTER DATABASE [RRHH_Core] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+ALTER DATABASE [RRHH_Core] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+ALTER DATABASE [RRHH_Core] SET DELAYED_DURABILITY = DISABLED 
+GO
+ALTER DATABASE [RRHH_Core] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+IF CONVERT(int, SERVERPROPERTY('ProductMajorVersion')) >= 17
+BEGIN
+    EXEC(N'ALTER DATABASE [RRHH_Core] SET OPTIMIZED_LOCKING = OFF')
+END
+GO
+ALTER DATABASE [RRHH_Core] SET QUERY_STORE = ON
+GO
+ALTER DATABASE [RRHH_Core] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+GO
+USE [RRHH_Core]
+GO
+/****** Object:  User [dev_user]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+IF SUSER_ID(N'dev_user') IS NOT NULL AND USER_ID(N'dev_user') IS NULL
+    CREATE USER [dev_user] FOR LOGIN [dev_user] WITH DEFAULT_SCHEMA=[dbo]
+GO
+/****** Object:  User [ACIEL\julio.castillo]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+IF SUSER_ID(N'ACIEL\julio.castillo') IS NOT NULL AND USER_ID(N'ACIEL\julio.castillo') IS NULL
+    CREATE USER [ACIEL\julio.castillo] FOR LOGIN [ACIEL\julio.castillo] WITH DEFAULT_SCHEMA=[dbo]
+GO
+/****** Object:  User [ACIEL\jesus.vargas]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+IF SUSER_ID(N'ACIEL\jesus.vargas') IS NOT NULL AND USER_ID(N'ACIEL\jesus.vargas') IS NULL
+    CREATE USER [ACIEL\jesus.vargas] FOR LOGIN [ACIEL\jesus.vargas] WITH DEFAULT_SCHEMA=[dbo]
+GO
+IF USER_ID(N'dev_user') IS NOT NULL
+    ALTER ROLE [db_owner] ADD MEMBER [dev_user]
+GO
+IF USER_ID(N'ACIEL\jesus.vargas') IS NOT NULL
+    ALTER ROLE [db_owner] ADD MEMBER [ACIEL\jesus.vargas]
+GO
+/****** Object:  Table [dbo].[AREA]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AREA](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdEmpresa] [int] NOT NULL,
+	[NombreArea] [varchar](100) NOT NULL,
+	[Descripcion] [varchar](255) NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_AREA] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AREA_SUPERVISOR]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AREA_SUPERVISOR](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdArea] [int] NOT NULL,
+	[IdSupervisor] [int] NOT NULL,
+	[TipoSupervisor] [varchar](50) NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_AREA_SUPERVISOR] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ARL]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ARL](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombreARL] [varchar](50) NOT NULL,
+	[NIT] [varchar](20) NOT NULL,
+	[Telefono1] [varchar](20) NULL,
+	[Telefono2] [varchar](20) NULL,
+	[Correo] [varchar](100) NULL,
+	[Contacto] [varchar](100) NULL,
+	[PorcentajeRiesgo] [decimal](5, 2) NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_ARL] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AUDITORIA_DETALLE]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AUDITORIA_DETALLE](
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[IdEvento] [bigint] NOT NULL,
+	[Campo] [varchar](100) NOT NULL,
+	[ValorAnterior] [varchar](max) NULL,
+	[ValorNuevo] [varchar](max) NULL,
+	[TipoDato] [varchar](50) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+ CONSTRAINT [PK_AUDITORIA_DETALLE] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AUDITORIA_EVENTO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AUDITORIA_EVENTO](
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[Modulo] [varchar](100) NOT NULL,
+	[Entidad] [varchar](100) NOT NULL,
+	[RegistroId] [varchar](100) NOT NULL,
+	[TipoAccion] [varchar](20) NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[UsuarioExterno] [varchar](150) NULL,
+	[IP] [varchar](45) NULL,
+	[UserAgent] [varchar](500) NULL,
+	[FechaEvento] [datetime] NOT NULL,
+	[Observacion] [varchar](255) NULL,
+ CONSTRAINT [PK_AUDITORIA_EVENTO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[BANCO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[BANCO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Nombre] [varchar](50) NOT NULL,
+	[NIT] [varchar](20) NOT NULL,
+	[Telefono1] [varchar](20) NULL,
+	[Telefono2] [varchar](20) NULL,
+	[Correo] [varchar](100) NULL,
+	[Contacto] [varchar](100) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_BANCO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CARGO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CARGO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdArea] [int] NOT NULL,
+	[NombreCargo] [varchar](150) NOT NULL,
+	[DetalleCargo] [varchar](max) NULL,
+	[TieneHorasExtras] [bit] NOT NULL,
+	[IdHorario] [int] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CARGO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CIUDAD]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CIUDAD](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombreCiudad] [varchar](100) NOT NULL,
+	[IdDepartamento] [int] NOT NULL,
+ CONSTRAINT [PK_CIUDAD] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[IdEmpresa] [int] NOT NULL,
+	[IdPlantillaVersion] [int] NOT NULL,
+	[IdCargo] [int] NOT NULL,
+	[IdHorario] [int] NULL,
+	[NumeroContrato] [varchar](50) NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[FechaFirma] [date] NULL,
+	[Observacion] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_CONTRATO_IdEmpresa_NumeroContrato] UNIQUE NONCLUSTERED 
+(
+	[IdEmpresa] ASC,
+	[NumeroContrato] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_ARCHIVO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_ARCHIVO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[TipoDocumento] [varchar](50) NOT NULL,
+	[NombreArchivo] [varchar](255) NOT NULL,
+	[RutaArchivo] [varchar](500) NOT NULL,
+	[VersionArchivo] [int] NOT NULL,
+	[FechaCarga] [datetime] NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[IdEstado] [int] NOT NULL,
+ CONSTRAINT [PK_CONTRATO_ARCHIVO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_ARL_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_ARL_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdArl] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_ARL_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_BANCO_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_BANCO_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdBanco] [int] NOT NULL,
+	[NumeroCuenta] [varchar](50) NOT NULL,
+	[TipoCuenta] [varchar](30) NULL,
+	[CuentaPrincipal] [bit] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_BANCO_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_CARGO_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_CARGO_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdCargo] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_CARGO_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_EPS_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_EPS_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdEPS] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_EPS_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_ESTADO_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_ESTADO_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[FechaCambio] [datetime] NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[Observacion] [varchar](255) NULL,
+	[OrigenCambio] [varchar](50) NULL,
+	[IP] [varchar](45) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+ CONSTRAINT [PK_CONTRATO_ESTADO_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdFondoCesantia] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_FONDO_CESANTIA_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_FONDO_PENSION_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_FONDO_PENSION_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdFondoPension] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_FONDO_PENSION_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_NOVEDAD]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_NOVEDAD](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdTipoNovedad] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[Cantidad] [decimal](18, 2) NULL,
+	[Valor] [decimal](18, 2) NULL,
+	[Observacion] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_NOVEDAD] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_NOVEDAD_ARCHIVO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_NOVEDAD_ARCHIVO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContratoNovedad] [int] NOT NULL,
+	[TipoDocumento] [varchar](50) NOT NULL,
+	[NombreArchivo] [varchar](255) NOT NULL,
+	[RutaArchivo] [varchar](500) NOT NULL,
+	[VersionArchivo] [int] NOT NULL,
+	[FechaCarga] [datetime] NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[IdEstado] [int] NOT NULL,
+ CONSTRAINT [PK_CONTRATO_NOVEDAD_ARCHIVO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_OTROSI]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_OTROSI](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[NumeroOtrosi] [varchar](50) NOT NULL,
+	[TipoOtrosi] [varchar](50) NULL,
+	[Descripcion] [varchar](500) NULL,
+	[FechaFirma] [date] NOT NULL,
+	[FechaInicioNueva] [date] NULL,
+	[FechaFinNueva] [date] NULL,
+	[ValorAnterior] [decimal](18, 2) NULL,
+	[NuevoValor] [decimal](18, 2) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_OTROSI] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_PLANTILLA]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_PLANTILLA](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdEmpresa] [int] NOT NULL,
+	[IdTipoRelacionContractual] [int] NOT NULL,
+	[IdTipoContrato] [int] NOT NULL,
+	[CodigoPlantilla] [varchar](50) NOT NULL,
+	[NombrePlantilla] [varchar](100) NOT NULL,
+	[DescripcionGeneral] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_PLANTILLA] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_CONTRATO_PLANTILLA_IdEmpresa_CodigoPlantilla] UNIQUE NONCLUSTERED 
+(
+	[IdEmpresa] ASC,
+	[CodigoPlantilla] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_PLANTILLA_VERSION]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_PLANTILLA_VERSION](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPlantilla] [int] NOT NULL,
+	[Version] [int] NOT NULL,
+	[TextoContrato] [varchar](max) NULL,
+	[DuracionBase] [varchar](100) NULL,
+	[TienePrestaciones] [bit] NOT NULL,
+	[RequiereCuentaCobro] [bit] NOT NULL,
+	[ActivaDesde] [date] NOT NULL,
+	[ActivaHasta] [date] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_PLANTILLA_VERSION] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_SEDE]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_SEDE](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdSede] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_SEDE] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CONTRATO_SUPERVISOR]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CONTRATO_SUPERVISOR](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdSupervisor] [int] NOT NULL,
+	[TipoSupervisor] [varchar](50) NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CONTRATO_SUPERVISOR] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CUENTA_COBRO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CUENTA_COBRO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[NumeroCuentaCobro] [varchar](50) NOT NULL,
+	[PeriodoInicio] [date] NOT NULL,
+	[PeriodoFin] [date] NOT NULL,
+	[TipoCuentaCobro] [varchar](50) NOT NULL,
+	[GeneradaPorEmpresa] [bit] NOT NULL,
+	[FechaRadicacion] [datetime] NOT NULL,
+	[FechaAprobacion] [datetime] NULL,
+	[FechaPago] [datetime] NULL,
+	[ValorBruto] [decimal](18, 2) NOT NULL,
+	[Descuentos] [decimal](18, 2) NULL,
+	[ValorNeto] [decimal](18, 2) NOT NULL,
+	[Observacion] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CUENTA_COBRO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_CUENTA_COBRO_NumeroCuentaCobro] UNIQUE NONCLUSTERED 
+(
+	[NumeroCuentaCobro] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CUENTA_COBRO_ARCHIVO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CUENTA_COBRO_ARCHIVO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdCuentaCobro] [int] NOT NULL,
+	[NombreArchivo] [varchar](255) NOT NULL,
+	[RutaArchivo] [varchar](500) NOT NULL,
+	[TipoArchivo] [varchar](50) NULL,
+	[FechaCarga] [datetime] NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CUENTA_COBRO_ARCHIVO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CUENTA_COBRO_DETALLE]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CUENTA_COBRO_DETALLE](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdCuentaCobro] [int] NOT NULL,
+	[Concepto] [varchar](100) NOT NULL,
+	[Cantidad] [decimal](18, 2) NOT NULL,
+	[ValorUnitario] [decimal](18, 2) NOT NULL,
+	[ValorTotal] [decimal](18, 2) NOT NULL,
+	[Observacion] [varchar](255) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_CUENTA_COBRO_DETALLE] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CUENTA_COBRO_ESTADO_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CUENTA_COBRO_ESTADO_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdCuentaCobro] [int] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[FechaCambio] [datetime] NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[Observacion] [varchar](255) NULL,
+	[IP] [varchar](45) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+ CONSTRAINT [PK_CUENTA_COBRO_ESTADO_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[DEPARTAMENTO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[DEPARTAMENTO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombreDepartamento] [varchar](100) NOT NULL,
+	[IdPais] [int] NOT NULL,
+ CONSTRAINT [PK_DEPARTAMENTO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[EMPRESA]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[EMPRESA](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[RazonSocial] [varchar](100) NOT NULL,
+	[NIT] [varchar](20) NOT NULL,
+	[IdCiudad] [int] NOT NULL,
+	[Direccion] [varchar](100) NOT NULL,
+	[Telefono] [varchar](20) NOT NULL,
+	[PeriodoPago] [varchar](20) NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_EMPRESA] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[EPS]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[EPS](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombreEPS] [varchar](50) NOT NULL,
+	[NIT] [varchar](20) NOT NULL,
+	[Telefono1] [varchar](20) NULL,
+	[Telefono2] [varchar](20) NULL,
+	[Correo] [varchar](100) NULL,
+	[Contacto] [varchar](100) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_EPS] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ESTADO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ESTADO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[TipoEstado] [varchar](50) NOT NULL,
+	[Descripcion] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_ESTADO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ESTADO_CIVIL]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ESTADO_CIVIL](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Descripcion] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_ESTADO_CIVIL] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[FONDO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[FONDO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombreFondo] [varchar](50) NOT NULL,
+	[NIT] [varchar](20) NOT NULL,
+	[TipoFondo] [varchar](50) NULL,
+	[Telefono1] [varchar](20) NULL,
+	[Telefono2] [varchar](20) NULL,
+	[Correo] [varchar](100) NULL,
+	[Contacto] [varchar](100) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_FONDO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[GENERO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[GENERO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Descripcion] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_GENERO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[HORARIO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[HORARIO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdEmpresa] [int] NOT NULL,
+	[NombreHorario] [varchar](100) NOT NULL,
+	[Descripcion] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_HORARIO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[HORARIO_BREAK]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[HORARIO_BREAK](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdHorarioDetalle] [int] NOT NULL,
+	[NombreBreak] [varchar](50) NOT NULL,
+	[HoraInicio] [time](7) NOT NULL,
+	[HoraFin] [time](7) NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_HORARIO_BREAK] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[HORARIO_DETALLE]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[HORARIO_DETALLE](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdHorario] [int] NOT NULL,
+	[DiaSemana] [tinyint] NOT NULL,
+	[HoraEntrada] [time](7) NOT NULL,
+	[HoraSalida] [time](7) NOT NULL,
+	[BreakMinutos] [int] NULL,
+	[OrdenJornada] [int] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_HORARIO_DETALLE] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LOG_APLICACION]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LOG_APLICACION](
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[Nivel] [varchar](20) NOT NULL,
+	[Modulo] [varchar](100) NULL,
+	[Mensaje] [varchar](500) NOT NULL,
+	[Detalle] [varchar](max) NULL,
+	[TraceId] [varchar](100) NULL,
+	[IdPersona] [int] NULL,
+	[UsuarioExterno] [varchar](150) NULL,
+	[IP] [varchar](45) NULL,
+	[FechaLog] [datetime] NOT NULL,
+ CONSTRAINT [PK_LOG_APLICACION] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LOG_LOGIN]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LOG_LOGIN](
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NULL,
+	[UsuarioExterno] [varchar](150) NULL,
+	[Proveedor] [varchar](50) NOT NULL,
+	[FechaLogin] [datetime] NOT NULL,
+	[Exitoso] [bit] NOT NULL,
+	[IP] [varchar](45) NULL,
+	[UserAgent] [varchar](500) NULL,
+	[Mensaje] [varchar](255) NULL,
+ CONSTRAINT [PK_LOG_LOGIN] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[NOTIFICACION]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[NOTIFICACION](
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[Titulo] [varchar](150) NOT NULL,
+	[Mensaje] [varchar](500) NOT NULL,
+	[TipoNotificacion] [varchar](50) NOT NULL,
+	[Leida] [bit] NOT NULL,
+	[FechaEnvio] [datetime] NOT NULL,
+	[FechaLectura] [datetime] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_NOTIFICACION] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[NOTIFICACION_LOG]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[NOTIFICACION_LOG](
+	[Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[IdNotificacion] [bigint] NOT NULL,
+	[Canal] [varchar](50) NOT NULL,
+	[Resultado] [varchar](50) NOT NULL,
+	[Detalle] [varchar](255) NULL,
+	[FechaIntento] [datetime] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_NOTIFICACION_LOG] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[OTROSI_ARCHIVO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[OTROSI_ARCHIVO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdOtrosi] [int] NOT NULL,
+	[TipoDocumento] [varchar](50) NOT NULL,
+	[NombreArchivo] [varchar](255) NOT NULL,
+	[RutaArchivo] [varchar](500) NOT NULL,
+	[FechaCarga] [datetime] NOT NULL,
+	[IdPersonaResponsable] [int] NULL,
+	[IdEstado] [int] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_OTROSI_ARCHIVO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PAIS]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PAIS](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombrePais] [varchar](100) NOT NULL,
+ CONSTRAINT [PK_PAIS] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PARAMETRO_SISTEMA]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PARAMETRO_SISTEMA](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Codigo] [varchar](100) NOT NULL,
+	[NombreParametro] [varchar](100) NOT NULL,
+	[Valor] [varchar](500) NOT NULL,
+	[TipoDato] [varchar](50) NOT NULL,
+	[Descripcion] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_PARAMETRO_SISTEMA] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_PARAMETRO_SISTEMA_Codigo] UNIQUE NONCLUSTERED 
+(
+	[Codigo] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PERSONA]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PERSONA](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdTipoDocumento] [int] NOT NULL,
+	[NumeroDocumento] [varchar](30) NOT NULL,
+	[PrimerNombre] [varchar](50) NOT NULL,
+	[SegundoNombre] [varchar](50) NULL,
+	[PrimerApellido] [varchar](50) NOT NULL,
+	[SegundoApellido] [varchar](50) NULL,
+	[FechaNacimiento] [date] NULL,
+	[IdGenero] [int] NOT NULL,
+	[IdEstadoCivil] [int] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_PERSONA] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_PERSONA_NumeroDocumento] UNIQUE NONCLUSTERED 
+(
+	[NumeroDocumento] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PERSONA_ARCHIVOS]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PERSONA_ARCHIVOS](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[TipoArchivo] [varchar](50) NOT NULL,
+	[NombreArchivo] [varchar](255) NOT NULL,
+	[RutaArchivo] [varchar](500) NOT NULL,
+	[FechaCarga] [datetime] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_PERSONA_ARCHIVOS] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PERSONA_CONTACTO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PERSONA_CONTACTO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[CorreoPersonal] [varchar](100) NULL,
+	[TelefonoFijo] [varchar](20) NULL,
+	[Celular] [varchar](20) NOT NULL,
+	[Direccion] [varchar](100) NOT NULL,
+	[IdCiudad] [int] NOT NULL,
+	[CodigoPostal] [varchar](10) NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_PERSONA_CONTACTO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PERSONA_CONTRATO_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PERSONA_CONTRATO_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+ CONSTRAINT [PK_PERSONA_CONTRATO_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PERSONA_EMERGENCIA]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PERSONA_EMERGENCIA](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[NombreContacto] [varchar](100) NOT NULL,
+	[Parentesco] [varchar](50) NOT NULL,
+	[Telefono] [varchar](20) NOT NULL,
+	[Direccion] [varchar](100) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_PERSONA_EMERGENCIA] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PERSONA_EMPRESA_HISTORICO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PERSONA_EMPRESA_HISTORICO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[IdEmpresa] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+ CONSTRAINT [PK_PERSONA_EMPRESA_HISTORICO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PERSONA_IDENTIDAD]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PERSONA_IDENTIDAD](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdPersona] [int] NOT NULL,
+	[Proveedor] [varchar](50) NOT NULL,
+	[IdentificadorExterno] [varchar](150) NOT NULL,
+	[UsuarioDominio] [varchar](100) NULL,
+	[CorreoCorporativo] [varchar](150) NULL,
+	[UltimoLogin] [datetime] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_PERSONA_IDENTIDAD] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_PERSONA_IDENTIDAD_Proveedor_IdentificadorExterno] UNIQUE NONCLUSTERED 
+(
+	[Proveedor] ASC,
+	[IdentificadorExterno] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[REMUNERACION]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[REMUNERACION](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdContrato] [int] NOT NULL,
+	[IdConcepto] [int] NOT NULL,
+	[Valor] [decimal](18, 2) NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[EsActual] [bit] NOT NULL,
+	[Observacion] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_REMUNERACION] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[REMUNERACION_CONCEPTO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[REMUNERACION_CONCEPTO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombreConcepto] [varchar](50) NOT NULL,
+	[Descripcion] [varchar](255) NULL,
+	[IdEstado] [int] NOT NULL,
+ CONSTRAINT [PK_REMUNERACION_CONCEPTO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_REMUNERACION_CONCEPTO_NombreConcepto] UNIQUE NONCLUSTERED 
+(
+	[NombreConcepto] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[SEDE]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[SEDE](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdEmpresa] [int] NOT NULL,
+	[NombreSede] [varchar](100) NOT NULL,
+	[Direccion] [varchar](150) NOT NULL,
+	[IdCiudad] [int] NOT NULL,
+	[Telefono] [varchar](20) NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_SEDE] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[SUPERVISOR_EMPRESA]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[SUPERVISOR_EMPRESA](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[IdSupervisor] [int] NOT NULL,
+	[IdEmpresa] [int] NOT NULL,
+	[FechaInicio] [date] NOT NULL,
+	[FechaFin] [date] NULL,
+	[IdEstado] [int] NOT NULL,
+	[CreadoEn] [datetime] NOT NULL,
+	[ActualizadoEn] [datetime] NULL,
+ CONSTRAINT [PK_SUPERVISOR_EMPRESA] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TIPO_CONTRATO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TIPO_CONTRATO](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Nombre] [varchar](100) NOT NULL,
+ CONSTRAINT [PK_TIPO_CONTRATO] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TIPO_IDENTIFICACION]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TIPO_IDENTIFICACION](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Descripcion] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_TIPO_IDENTIFICACION] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TIPO_NOVEDAD]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TIPO_NOVEDAD](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[NombreTipoNovedad] [varchar](100) NOT NULL,
+	[Descripcion] [varchar](255) NULL,
+	[AfectaPago] [bit] NOT NULL,
+	[RequiereSoporte] [bit] NOT NULL,
+	[IdEstado] [int] NOT NULL,
+ CONSTRAINT [PK_TIPO_NOVEDAD] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_TIPO_NOVEDAD_NombreTipoNovedad] UNIQUE NONCLUSTERED 
+(
+	[NombreTipoNovedad] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TIPO_RELACION_CONTRACTUAL]    Script Date: 30/11/2026 12:40:35 p. m. ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TIPO_RELACION_CONTRACTUAL](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[Nombre] [varchar](50) NOT NULL,
+ CONSTRAINT [PK_TIPO_RELACION_CONTRACTUAL] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[AREA]  WITH CHECK ADD  CONSTRAINT [FK_AREA_IdEmpresa_EMPRESA] FOREIGN KEY([IdEmpresa])
+REFERENCES [dbo].[EMPRESA] ([Id])
+GO
+ALTER TABLE [dbo].[AREA] CHECK CONSTRAINT [FK_AREA_IdEmpresa_EMPRESA]
+GO
+ALTER TABLE [dbo].[AREA]  WITH CHECK ADD  CONSTRAINT [FK_AREA_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[AREA] CHECK CONSTRAINT [FK_AREA_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[AREA_SUPERVISOR]  WITH CHECK ADD  CONSTRAINT [FK_AREA_SUPERVISOR_IdArea_AREA] FOREIGN KEY([IdArea])
+REFERENCES [dbo].[AREA] ([Id])
+GO
+ALTER TABLE [dbo].[AREA_SUPERVISOR] CHECK CONSTRAINT [FK_AREA_SUPERVISOR_IdArea_AREA]
+GO
+ALTER TABLE [dbo].[AREA_SUPERVISOR]  WITH CHECK ADD  CONSTRAINT [FK_AREA_SUPERVISOR_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[AREA_SUPERVISOR] CHECK CONSTRAINT [FK_AREA_SUPERVISOR_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[AREA_SUPERVISOR]  WITH CHECK ADD  CONSTRAINT [FK_AREA_SUPERVISOR_IdSupervisor_PERSONA] FOREIGN KEY([IdSupervisor])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[AREA_SUPERVISOR] CHECK CONSTRAINT [FK_AREA_SUPERVISOR_IdSupervisor_PERSONA]
+GO
+ALTER TABLE [dbo].[AUDITORIA_DETALLE]  WITH CHECK ADD  CONSTRAINT [FK_AUDITORIA_DETALLE_IdEvento_AUDITORIA_EVENTO] FOREIGN KEY([IdEvento])
+REFERENCES [dbo].[AUDITORIA_EVENTO] ([Id])
+GO
+ALTER TABLE [dbo].[AUDITORIA_DETALLE] CHECK CONSTRAINT [FK_AUDITORIA_DETALLE_IdEvento_AUDITORIA_EVENTO]
+GO
+ALTER TABLE [dbo].[AUDITORIA_EVENTO]  WITH CHECK ADD  CONSTRAINT [FK_AUDITORIA_EVENTO_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[AUDITORIA_EVENTO] CHECK CONSTRAINT [FK_AUDITORIA_EVENTO_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[CARGO]  WITH CHECK ADD  CONSTRAINT [FK_CARGO_IdArea_AREA] FOREIGN KEY([IdArea])
+REFERENCES [dbo].[AREA] ([Id])
+GO
+ALTER TABLE [dbo].[CARGO] CHECK CONSTRAINT [FK_CARGO_IdArea_AREA]
+GO
+ALTER TABLE [dbo].[CARGO]  WITH CHECK ADD  CONSTRAINT [FK_CARGO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CARGO] CHECK CONSTRAINT [FK_CARGO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CARGO]  WITH CHECK ADD  CONSTRAINT [FK_CARGO_IdHorario_HORARIO] FOREIGN KEY([IdHorario])
+REFERENCES [dbo].[HORARIO] ([Id])
+GO
+ALTER TABLE [dbo].[CARGO] CHECK CONSTRAINT [FK_CARGO_IdHorario_HORARIO]
+GO
+ALTER TABLE [dbo].[CIUDAD]  WITH CHECK ADD  CONSTRAINT [FK_CIUDAD_IdDepartamento_DEPARTAMENTO] FOREIGN KEY([IdDepartamento])
+REFERENCES [dbo].[DEPARTAMENTO] ([Id])
+GO
+ALTER TABLE [dbo].[CIUDAD] CHECK CONSTRAINT [FK_CIUDAD_IdDepartamento_DEPARTAMENTO]
+GO
+ALTER TABLE [dbo].[CONTRATO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_IdCargo_CARGO] FOREIGN KEY([IdCargo])
+REFERENCES [dbo].[CARGO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO] CHECK CONSTRAINT [FK_CONTRATO_IdCargo_CARGO]
+GO
+ALTER TABLE [dbo].[CONTRATO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_IdEmpresa_EMPRESA] FOREIGN KEY([IdEmpresa])
+REFERENCES [dbo].[EMPRESA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO] CHECK CONSTRAINT [FK_CONTRATO_IdEmpresa_EMPRESA]
+GO
+ALTER TABLE [dbo].[CONTRATO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO] CHECK CONSTRAINT [FK_CONTRATO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_IdHorario_HORARIO] FOREIGN KEY([IdHorario])
+REFERENCES [dbo].[HORARIO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO] CHECK CONSTRAINT [FK_CONTRATO_IdHorario_HORARIO]
+GO
+ALTER TABLE [dbo].[CONTRATO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO] CHECK CONSTRAINT [FK_CONTRATO_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[CONTRATO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_IdPlantillaVersion_CONTRATO_PLANTILLA_VERSION] FOREIGN KEY([IdPlantillaVersion])
+REFERENCES [dbo].[CONTRATO_PLANTILLA_VERSION] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO] CHECK CONSTRAINT [FK_CONTRATO_IdPlantillaVersion_CONTRATO_PLANTILLA_VERSION]
+GO
+ALTER TABLE [dbo].[CONTRATO_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ARCHIVO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ARCHIVO] CHECK CONSTRAINT [FK_CONTRATO_ARCHIVO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ARCHIVO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ARCHIVO] CHECK CONSTRAINT [FK_CONTRATO_ARCHIVO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ARCHIVO_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ARCHIVO] CHECK CONSTRAINT [FK_CONTRATO_ARCHIVO_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[CONTRATO_ARL_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ARL_HISTORICO_IdArl_ARL] FOREIGN KEY([IdArl])
+REFERENCES [dbo].[ARL] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ARL_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_ARL_HISTORICO_IdArl_ARL]
+GO
+ALTER TABLE [dbo].[CONTRATO_ARL_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ARL_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ARL_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_ARL_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_ARL_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ARL_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ARL_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_ARL_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_BANCO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_BANCO_HISTORICO_IdBanco_BANCO] FOREIGN KEY([IdBanco])
+REFERENCES [dbo].[BANCO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_BANCO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_BANCO_HISTORICO_IdBanco_BANCO]
+GO
+ALTER TABLE [dbo].[CONTRATO_BANCO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_BANCO_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_BANCO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_BANCO_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_BANCO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_BANCO_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_BANCO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_BANCO_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_CARGO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_CARGO_HISTORICO_IdCargo_CARGO] FOREIGN KEY([IdCargo])
+REFERENCES [dbo].[CARGO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_CARGO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_CARGO_HISTORICO_IdCargo_CARGO]
+GO
+ALTER TABLE [dbo].[CONTRATO_CARGO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_CARGO_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_CARGO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_CARGO_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_CARGO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_CARGO_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_CARGO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_CARGO_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_EPS_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_EPS_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_EPS_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_EPS_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_EPS_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_EPS_HISTORICO_IdEPS_EPS] FOREIGN KEY([IdEPS])
+REFERENCES [dbo].[EPS] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_EPS_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_EPS_HISTORICO_IdEPS_EPS]
+GO
+ALTER TABLE [dbo].[CONTRATO_EPS_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_EPS_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_EPS_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_EPS_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_ESTADO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ESTADO_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ESTADO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_ESTADO_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_ESTADO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ESTADO_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ESTADO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_ESTADO_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_ESTADO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_ESTADO_HISTORICO_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_ESTADO_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_ESTADO_HISTORICO_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_FONDO_CESANTIA_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_FONDO_CESANTIA_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_FONDO_CESANTIA_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_FONDO_CESANTIA_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_FONDO_CESANTIA_HISTORICO_IdFondoCesantia_FONDO] FOREIGN KEY([IdFondoCesantia])
+REFERENCES [dbo].[FONDO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_CESANTIA_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_FONDO_CESANTIA_HISTORICO_IdFondoCesantia_FONDO]
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_PENSION_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_FONDO_PENSION_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_PENSION_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_FONDO_PENSION_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_PENSION_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_FONDO_PENSION_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_PENSION_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_FONDO_PENSION_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_PENSION_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_FONDO_PENSION_HISTORICO_IdFondoPension_FONDO] FOREIGN KEY([IdFondoPension])
+REFERENCES [dbo].[FONDO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_FONDO_PENSION_HISTORICO] CHECK CONSTRAINT [FK_CONTRATO_FONDO_PENSION_HISTORICO_IdFondoPension_FONDO]
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_NOVEDAD_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD] CHECK CONSTRAINT [FK_CONTRATO_NOVEDAD_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_NOVEDAD_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD] CHECK CONSTRAINT [FK_CONTRATO_NOVEDAD_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_NOVEDAD_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD] CHECK CONSTRAINT [FK_CONTRATO_NOVEDAD_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_NOVEDAD_IdTipoNovedad_TIPO_NOVEDAD] FOREIGN KEY([IdTipoNovedad])
+REFERENCES [dbo].[TIPO_NOVEDAD] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD] CHECK CONSTRAINT [FK_CONTRATO_NOVEDAD_IdTipoNovedad_TIPO_NOVEDAD]
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_NOVEDAD_ARCHIVO_IdContratoNovedad_CONTRATO_NOVEDAD] FOREIGN KEY([IdContratoNovedad])
+REFERENCES [dbo].[CONTRATO_NOVEDAD] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD_ARCHIVO] CHECK CONSTRAINT [FK_CONTRATO_NOVEDAD_ARCHIVO_IdContratoNovedad_CONTRATO_NOVEDAD]
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_NOVEDAD_ARCHIVO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD_ARCHIVO] CHECK CONSTRAINT [FK_CONTRATO_NOVEDAD_ARCHIVO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_NOVEDAD_ARCHIVO_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_NOVEDAD_ARCHIVO] CHECK CONSTRAINT [FK_CONTRATO_NOVEDAD_ARCHIVO_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[CONTRATO_OTROSI]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_OTROSI_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_OTROSI] CHECK CONSTRAINT [FK_CONTRATO_OTROSI_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_OTROSI]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_OTROSI_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_OTROSI] CHECK CONSTRAINT [FK_CONTRATO_OTROSI_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_PLANTILLA_IdEmpresa_EMPRESA] FOREIGN KEY([IdEmpresa])
+REFERENCES [dbo].[EMPRESA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA] CHECK CONSTRAINT [FK_CONTRATO_PLANTILLA_IdEmpresa_EMPRESA]
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_PLANTILLA_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA] CHECK CONSTRAINT [FK_CONTRATO_PLANTILLA_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_PLANTILLA_IdTipoContrato_TIPO_CONTRATO] FOREIGN KEY([IdTipoContrato])
+REFERENCES [dbo].[TIPO_CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA] CHECK CONSTRAINT [FK_CONTRATO_PLANTILLA_IdTipoContrato_TIPO_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_PLANTILLA_IdTipoRelacionContractual_TIPO_RELACION_CONTRACTUAL] FOREIGN KEY([IdTipoRelacionContractual])
+REFERENCES [dbo].[TIPO_RELACION_CONTRACTUAL] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA] CHECK CONSTRAINT [FK_CONTRATO_PLANTILLA_IdTipoRelacionContractual_TIPO_RELACION_CONTRACTUAL]
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA_VERSION]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_PLANTILLA_VERSION_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA_VERSION] CHECK CONSTRAINT [FK_CONTRATO_PLANTILLA_VERSION_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA_VERSION]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_PLANTILLA_VERSION_IdPlantilla_CONTRATO_PLANTILLA] FOREIGN KEY([IdPlantilla])
+REFERENCES [dbo].[CONTRATO_PLANTILLA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_PLANTILLA_VERSION] CHECK CONSTRAINT [FK_CONTRATO_PLANTILLA_VERSION_IdPlantilla_CONTRATO_PLANTILLA]
+GO
+ALTER TABLE [dbo].[CONTRATO_SEDE]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_SEDE_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_SEDE] CHECK CONSTRAINT [FK_CONTRATO_SEDE_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_SEDE]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_SEDE_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_SEDE] CHECK CONSTRAINT [FK_CONTRATO_SEDE_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_SEDE]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_SEDE_IdSede_SEDE] FOREIGN KEY([IdSede])
+REFERENCES [dbo].[SEDE] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_SEDE] CHECK CONSTRAINT [FK_CONTRATO_SEDE_IdSede_SEDE]
+GO
+ALTER TABLE [dbo].[CONTRATO_SUPERVISOR]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_SUPERVISOR_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_SUPERVISOR] CHECK CONSTRAINT [FK_CONTRATO_SUPERVISOR_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CONTRATO_SUPERVISOR]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_SUPERVISOR_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_SUPERVISOR] CHECK CONSTRAINT [FK_CONTRATO_SUPERVISOR_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CONTRATO_SUPERVISOR]  WITH CHECK ADD  CONSTRAINT [FK_CONTRATO_SUPERVISOR_IdSupervisor_PERSONA] FOREIGN KEY([IdSupervisor])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CONTRATO_SUPERVISOR] CHECK CONSTRAINT [FK_CONTRATO_SUPERVISOR_IdSupervisor_PERSONA]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO] CHECK CONSTRAINT [FK_CUENTA_COBRO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO] CHECK CONSTRAINT [FK_CUENTA_COBRO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_ARCHIVO_IdCuentaCobro_CUENTA_COBRO] FOREIGN KEY([IdCuentaCobro])
+REFERENCES [dbo].[CUENTA_COBRO] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ARCHIVO] CHECK CONSTRAINT [FK_CUENTA_COBRO_ARCHIVO_IdCuentaCobro_CUENTA_COBRO]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_ARCHIVO_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ARCHIVO] CHECK CONSTRAINT [FK_CUENTA_COBRO_ARCHIVO_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_DETALLE]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_DETALLE_IdCuentaCobro_CUENTA_COBRO] FOREIGN KEY([IdCuentaCobro])
+REFERENCES [dbo].[CUENTA_COBRO] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_DETALLE] CHECK CONSTRAINT [FK_CUENTA_COBRO_DETALLE_IdCuentaCobro_CUENTA_COBRO]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ESTADO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_ESTADO_HISTORICO_IdCuentaCobro_CUENTA_COBRO] FOREIGN KEY([IdCuentaCobro])
+REFERENCES [dbo].[CUENTA_COBRO] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ESTADO_HISTORICO] CHECK CONSTRAINT [FK_CUENTA_COBRO_ESTADO_HISTORICO_IdCuentaCobro_CUENTA_COBRO]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ESTADO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_ESTADO_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ESTADO_HISTORICO] CHECK CONSTRAINT [FK_CUENTA_COBRO_ESTADO_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ESTADO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_CUENTA_COBRO_ESTADO_HISTORICO_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[CUENTA_COBRO_ESTADO_HISTORICO] CHECK CONSTRAINT [FK_CUENTA_COBRO_ESTADO_HISTORICO_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[DEPARTAMENTO]  WITH CHECK ADD  CONSTRAINT [FK_DEPARTAMENTO_IdPais_PAIS] FOREIGN KEY([IdPais])
+REFERENCES [dbo].[PAIS] ([Id])
+GO
+ALTER TABLE [dbo].[DEPARTAMENTO] CHECK CONSTRAINT [FK_DEPARTAMENTO_IdPais_PAIS]
+GO
+ALTER TABLE [dbo].[EMPRESA]  WITH CHECK ADD  CONSTRAINT [FK_EMPRESA_IdCiudad_CIUDAD] FOREIGN KEY([IdCiudad])
+REFERENCES [dbo].[CIUDAD] ([Id])
+GO
+ALTER TABLE [dbo].[EMPRESA] CHECK CONSTRAINT [FK_EMPRESA_IdCiudad_CIUDAD]
+GO
+ALTER TABLE [dbo].[HORARIO]  WITH CHECK ADD  CONSTRAINT [FK_HORARIO_IdEmpresa_EMPRESA] FOREIGN KEY([IdEmpresa])
+REFERENCES [dbo].[EMPRESA] ([Id])
+GO
+ALTER TABLE [dbo].[HORARIO] CHECK CONSTRAINT [FK_HORARIO_IdEmpresa_EMPRESA]
+GO
+ALTER TABLE [dbo].[HORARIO]  WITH CHECK ADD  CONSTRAINT [FK_HORARIO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[HORARIO] CHECK CONSTRAINT [FK_HORARIO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[HORARIO_BREAK]  WITH CHECK ADD  CONSTRAINT [FK_HORARIO_BREAK_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[HORARIO_BREAK] CHECK CONSTRAINT [FK_HORARIO_BREAK_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[HORARIO_BREAK]  WITH CHECK ADD  CONSTRAINT [FK_HORARIO_BREAK_IdHorarioDetalle_HORARIO_DETALLE] FOREIGN KEY([IdHorarioDetalle])
+REFERENCES [dbo].[HORARIO_DETALLE] ([Id])
+GO
+ALTER TABLE [dbo].[HORARIO_BREAK] CHECK CONSTRAINT [FK_HORARIO_BREAK_IdHorarioDetalle_HORARIO_DETALLE]
+GO
+ALTER TABLE [dbo].[HORARIO_DETALLE]  WITH CHECK ADD  CONSTRAINT [FK_HORARIO_DETALLE_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[HORARIO_DETALLE] CHECK CONSTRAINT [FK_HORARIO_DETALLE_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[HORARIO_DETALLE]  WITH CHECK ADD  CONSTRAINT [FK_HORARIO_DETALLE_IdHorario_HORARIO] FOREIGN KEY([IdHorario])
+REFERENCES [dbo].[HORARIO] ([Id])
+GO
+ALTER TABLE [dbo].[HORARIO_DETALLE] CHECK CONSTRAINT [FK_HORARIO_DETALLE_IdHorario_HORARIO]
+GO
+ALTER TABLE [dbo].[LOG_APLICACION]  WITH CHECK ADD  CONSTRAINT [FK_LOG_APLICACION_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[LOG_APLICACION] CHECK CONSTRAINT [FK_LOG_APLICACION_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[LOG_LOGIN]  WITH CHECK ADD  CONSTRAINT [FK_LOG_LOGIN_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[LOG_LOGIN] CHECK CONSTRAINT [FK_LOG_LOGIN_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[NOTIFICACION]  WITH CHECK ADD  CONSTRAINT [FK_NOTIFICACION_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[NOTIFICACION] CHECK CONSTRAINT [FK_NOTIFICACION_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[NOTIFICACION]  WITH CHECK ADD  CONSTRAINT [FK_NOTIFICACION_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[NOTIFICACION] CHECK CONSTRAINT [FK_NOTIFICACION_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[NOTIFICACION_LOG]  WITH CHECK ADD  CONSTRAINT [FK_NOTIFICACION_LOG_IdNotificacion_NOTIFICACION] FOREIGN KEY([IdNotificacion])
+REFERENCES [dbo].[NOTIFICACION] ([Id])
+GO
+ALTER TABLE [dbo].[NOTIFICACION_LOG] CHECK CONSTRAINT [FK_NOTIFICACION_LOG_IdNotificacion_NOTIFICACION]
+GO
+ALTER TABLE [dbo].[OTROSI_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_OTROSI_ARCHIVO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[OTROSI_ARCHIVO] CHECK CONSTRAINT [FK_OTROSI_ARCHIVO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[OTROSI_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_OTROSI_ARCHIVO_IdOtrosi_CONTRATO_OTROSI] FOREIGN KEY([IdOtrosi])
+REFERENCES [dbo].[CONTRATO_OTROSI] ([Id])
+GO
+ALTER TABLE [dbo].[OTROSI_ARCHIVO] CHECK CONSTRAINT [FK_OTROSI_ARCHIVO_IdOtrosi_CONTRATO_OTROSI]
+GO
+ALTER TABLE [dbo].[OTROSI_ARCHIVO]  WITH CHECK ADD  CONSTRAINT [FK_OTROSI_ARCHIVO_IdPersonaResponsable_PERSONA] FOREIGN KEY([IdPersonaResponsable])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[OTROSI_ARCHIVO] CHECK CONSTRAINT [FK_OTROSI_ARCHIVO_IdPersonaResponsable_PERSONA]
+GO
+ALTER TABLE [dbo].[PARAMETRO_SISTEMA]  WITH CHECK ADD  CONSTRAINT [FK_PARAMETRO_SISTEMA_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[PARAMETRO_SISTEMA] CHECK CONSTRAINT [FK_PARAMETRO_SISTEMA_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[PERSONA]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA] CHECK CONSTRAINT [FK_PERSONA_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[PERSONA]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_IdEstadoCivil_ESTADO_CIVIL] FOREIGN KEY([IdEstadoCivil])
+REFERENCES [dbo].[ESTADO_CIVIL] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA] CHECK CONSTRAINT [FK_PERSONA_IdEstadoCivil_ESTADO_CIVIL]
+GO
+ALTER TABLE [dbo].[PERSONA]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_IdGenero_GENERO] FOREIGN KEY([IdGenero])
+REFERENCES [dbo].[GENERO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA] CHECK CONSTRAINT [FK_PERSONA_IdGenero_GENERO]
+GO
+ALTER TABLE [dbo].[PERSONA]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_IdTipoDocumento_TIPO_IDENTIFICACION] FOREIGN KEY([IdTipoDocumento])
+REFERENCES [dbo].[TIPO_IDENTIFICACION] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA] CHECK CONSTRAINT [FK_PERSONA_IdTipoDocumento_TIPO_IDENTIFICACION]
+GO
+ALTER TABLE [dbo].[PERSONA_ARCHIVOS]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_ARCHIVOS_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_ARCHIVOS] CHECK CONSTRAINT [FK_PERSONA_ARCHIVOS_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[PERSONA_ARCHIVOS]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_ARCHIVOS_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_ARCHIVOS] CHECK CONSTRAINT [FK_PERSONA_ARCHIVOS_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[PERSONA_CONTACTO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_CONTACTO_IdCiudad_CIUDAD] FOREIGN KEY([IdCiudad])
+REFERENCES [dbo].[CIUDAD] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_CONTACTO] CHECK CONSTRAINT [FK_PERSONA_CONTACTO_IdCiudad_CIUDAD]
+GO
+ALTER TABLE [dbo].[PERSONA_CONTACTO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_CONTACTO_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_CONTACTO] CHECK CONSTRAINT [FK_PERSONA_CONTACTO_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[PERSONA_CONTRATO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_CONTRATO_HISTORICO_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_CONTRATO_HISTORICO] CHECK CONSTRAINT [FK_PERSONA_CONTRATO_HISTORICO_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[PERSONA_CONTRATO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_CONTRATO_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_CONTRATO_HISTORICO] CHECK CONSTRAINT [FK_PERSONA_CONTRATO_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[PERSONA_CONTRATO_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_CONTRATO_HISTORICO_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_CONTRATO_HISTORICO] CHECK CONSTRAINT [FK_PERSONA_CONTRATO_HISTORICO_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[PERSONA_EMERGENCIA]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_EMERGENCIA_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_EMERGENCIA] CHECK CONSTRAINT [FK_PERSONA_EMERGENCIA_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[PERSONA_EMERGENCIA]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_EMERGENCIA_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_EMERGENCIA] CHECK CONSTRAINT [FK_PERSONA_EMERGENCIA_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[PERSONA_EMPRESA_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_EMPRESA_HISTORICO_IdEmpresa_EMPRESA] FOREIGN KEY([IdEmpresa])
+REFERENCES [dbo].[EMPRESA] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_EMPRESA_HISTORICO] CHECK CONSTRAINT [FK_PERSONA_EMPRESA_HISTORICO_IdEmpresa_EMPRESA]
+GO
+ALTER TABLE [dbo].[PERSONA_EMPRESA_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_EMPRESA_HISTORICO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_EMPRESA_HISTORICO] CHECK CONSTRAINT [FK_PERSONA_EMPRESA_HISTORICO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[PERSONA_EMPRESA_HISTORICO]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_EMPRESA_HISTORICO_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_EMPRESA_HISTORICO] CHECK CONSTRAINT [FK_PERSONA_EMPRESA_HISTORICO_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[PERSONA_IDENTIDAD]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_IDENTIDAD_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_IDENTIDAD] CHECK CONSTRAINT [FK_PERSONA_IDENTIDAD_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[PERSONA_IDENTIDAD]  WITH CHECK ADD  CONSTRAINT [FK_PERSONA_IDENTIDAD_IdPersona_PERSONA] FOREIGN KEY([IdPersona])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[PERSONA_IDENTIDAD] CHECK CONSTRAINT [FK_PERSONA_IDENTIDAD_IdPersona_PERSONA]
+GO
+ALTER TABLE [dbo].[REMUNERACION]  WITH CHECK ADD  CONSTRAINT [FK_REMUNERACION_IdConcepto_REMUNERACION_CONCEPTO] FOREIGN KEY([IdConcepto])
+REFERENCES [dbo].[REMUNERACION_CONCEPTO] ([Id])
+GO
+ALTER TABLE [dbo].[REMUNERACION] CHECK CONSTRAINT [FK_REMUNERACION_IdConcepto_REMUNERACION_CONCEPTO]
+GO
+ALTER TABLE [dbo].[REMUNERACION]  WITH CHECK ADD  CONSTRAINT [FK_REMUNERACION_IdContrato_CONTRATO] FOREIGN KEY([IdContrato])
+REFERENCES [dbo].[CONTRATO] ([Id])
+GO
+ALTER TABLE [dbo].[REMUNERACION] CHECK CONSTRAINT [FK_REMUNERACION_IdContrato_CONTRATO]
+GO
+ALTER TABLE [dbo].[REMUNERACION]  WITH CHECK ADD  CONSTRAINT [FK_REMUNERACION_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[REMUNERACION] CHECK CONSTRAINT [FK_REMUNERACION_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[REMUNERACION_CONCEPTO]  WITH CHECK ADD  CONSTRAINT [FK_REMUNERACION_CONCEPTO_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[REMUNERACION_CONCEPTO] CHECK CONSTRAINT [FK_REMUNERACION_CONCEPTO_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[SEDE]  WITH CHECK ADD  CONSTRAINT [FK_SEDE_IdCiudad_CIUDAD] FOREIGN KEY([IdCiudad])
+REFERENCES [dbo].[CIUDAD] ([Id])
+GO
+ALTER TABLE [dbo].[SEDE] CHECK CONSTRAINT [FK_SEDE_IdCiudad_CIUDAD]
+GO
+ALTER TABLE [dbo].[SEDE]  WITH CHECK ADD  CONSTRAINT [FK_SEDE_IdEmpresa_EMPRESA] FOREIGN KEY([IdEmpresa])
+REFERENCES [dbo].[EMPRESA] ([Id])
+GO
+ALTER TABLE [dbo].[SEDE] CHECK CONSTRAINT [FK_SEDE_IdEmpresa_EMPRESA]
+GO
+ALTER TABLE [dbo].[SEDE]  WITH CHECK ADD  CONSTRAINT [FK_SEDE_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[SEDE] CHECK CONSTRAINT [FK_SEDE_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[SUPERVISOR_EMPRESA]  WITH CHECK ADD  CONSTRAINT [FK_SUPERVISOR_EMPRESA_IdEmpresa_EMPRESA] FOREIGN KEY([IdEmpresa])
+REFERENCES [dbo].[EMPRESA] ([Id])
+GO
+ALTER TABLE [dbo].[SUPERVISOR_EMPRESA] CHECK CONSTRAINT [FK_SUPERVISOR_EMPRESA_IdEmpresa_EMPRESA]
+GO
+ALTER TABLE [dbo].[SUPERVISOR_EMPRESA]  WITH CHECK ADD  CONSTRAINT [FK_SUPERVISOR_EMPRESA_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[SUPERVISOR_EMPRESA] CHECK CONSTRAINT [FK_SUPERVISOR_EMPRESA_IdEstado_ESTADO]
+GO
+ALTER TABLE [dbo].[SUPERVISOR_EMPRESA]  WITH CHECK ADD  CONSTRAINT [FK_SUPERVISOR_EMPRESA_IdSupervisor_PERSONA] FOREIGN KEY([IdSupervisor])
+REFERENCES [dbo].[PERSONA] ([Id])
+GO
+ALTER TABLE [dbo].[SUPERVISOR_EMPRESA] CHECK CONSTRAINT [FK_SUPERVISOR_EMPRESA_IdSupervisor_PERSONA]
+GO
+ALTER TABLE [dbo].[TIPO_NOVEDAD]  WITH CHECK ADD  CONSTRAINT [FK_TIPO_NOVEDAD_IdEstado_ESTADO] FOREIGN KEY([IdEstado])
+REFERENCES [dbo].[ESTADO] ([Id])
+GO
+ALTER TABLE [dbo].[TIPO_NOVEDAD] CHECK CONSTRAINT [FK_TIPO_NOVEDAD_IdEstado_ESTADO]
+GO
+USE [master]
+GO
+ALTER DATABASE [RRHH_Core] SET  READ_WRITE 
+GO

@@ -1,0 +1,679 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model ACTIVO {
+  id                         Int                       @id(map: "PK_ACTIVO") @default(autoincrement())
+  tipo_id                    Int
+  modelo_id                  Int?
+  serial                     String?                   @unique(map: "UQ_ACTIVO_serial") @db.VarChar(100)
+  placa                      String?                   @unique(map: "UQ_ACTIVO_placa") @db.VarChar(100)
+  estado_id                  Int
+  observacion                String?                   @db.VarChar(Max)
+  direccion_fotos_referencia String?                   @db.VarChar(Max)
+  tecnico_id                 Int?
+  proyecto_id                Int?
+  fecha_compra               DateTime?                 @db.Date
+  valor_compra               Decimal?                  @db.Decimal(18, 2)
+  vida_util_meses            Int?
+  garantia_fin               DateTime?                 @db.Date
+  nombre_equipo              String?                   @db.VarChar(150)
+  created_at                 DateTime
+  created_by                 Int?
+  updated_at                 DateTime?
+  updated_by                 Int?
+  deleted_at                 DateTime?
+  deleted_by                 Int?
+  ip_origen                  String?                   @db.VarChar(45)
+  user_agent                 String?                   @db.VarChar(500)
+  ESTADO_ACTIVO              ESTADO_ACTIVO             @relation(fields: [estado_id], references: [id], onUpdate: NoAction, map: "FK_ACTIVO_estado_id")
+  MODELO_ACTIVO              MODELO_ACTIVO?            @relation(fields: [modelo_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_modelo_id")
+  USUARIO_APP                USUARIO_APP?              @relation(fields: [tecnico_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_tecnico_id")
+  TIPO_ACTIVO                TIPO_ACTIVO               @relation(fields: [tipo_id], references: [id], onUpdate: NoAction, map: "FK_ACTIVO_tipo_id")
+  COMPOSICION_HW             COMPOSICION_HW[]
+  COMPOSICION_SW             COMPOSICION_SW[]
+  COMPUTADOR                 COMPUTADOR?
+  DETALLE_ASIGNACION         DETALLE_ASIGNACION[]
+  DETALLE_PUESTOS_TRABAJO    DETALLE_PUESTOS_TRABAJO[]
+  FIREWALL                   FIREWALL?
+  MANTENIMIENTO              MANTENIMIENTO[]
+  MONITOR                    MONITOR?
+  MOUSE                      MOUSE?
+  ROUTER                     ROUTER?
+  SWITCH                     SWITCH?
+  TECLADO                    TECLADO?
+  USB                        USB?
+
+  @@index([estado_id], map: "IX_ACTIVO_estado_id")
+  @@index([modelo_id], map: "IX_ACTIVO_modelo_id")
+  @@index([tecnico_id], map: "IX_ACTIVO_tecnico_id")
+  @@index([tipo_id], map: "IX_ACTIVO_tipo_id")
+}
+
+model AREAS_SEDE {
+  id              Int               @id(map: "PK_AREAS_SEDE") @default(autoincrement())
+  area_se         String            @unique(map: "UQ_AREAS_SEDE_area_se") @db.VarChar(150)
+  observacion     String?           @db.VarChar(Max)
+  created_at      DateTime
+  created_by      Int?
+  updated_at      DateTime?
+  updated_by      Int?
+  deleted_at      DateTime?
+  deleted_by      Int?
+  ip_origen       String?           @db.VarChar(45)
+  user_agent      String?           @db.VarChar(500)
+  PUESTOS_TRABAJO PUESTOS_TRABAJO[]
+}
+
+model ASIGNACION {
+  id                   Int                    @id(map: "PK_ASIGNACION") @default(autoincrement())
+  codigo               String                 @unique(map: "UQ_ASIGNACION_codigo") @db.VarChar(30)
+  fecha_asignacion     DateTime
+  fecha_aceptacion     DateTime?
+  acta                 String?                @db.VarChar(150)
+  empleado_id          Int
+  cedula_empleado      String                 @db.VarChar(30)
+  tecnico_id           Int?
+  estado               String                 @db.VarChar(30)
+  observacion          String?                @db.VarChar(Max)
+  created_at           DateTime
+  created_by           Int?
+  updated_at           DateTime?
+  updated_by           Int?
+  deleted_at           DateTime?
+  deleted_by           Int?
+  ip_origen            String?                @db.VarChar(45)
+  user_agent           String?                @db.VarChar(500)
+  EMPLEADO_REF         EMPLEADO_REF           @relation(fields: [empleado_id], references: [id], onUpdate: NoAction, map: "FK_ASIGNACION_empleado_id")
+  USUARIO_APP          USUARIO_APP?           @relation(fields: [tecnico_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ASIGNACION_tecnico_id")
+  DETALLE_ASIGNACION   DETALLE_ASIGNACION[]
+  DIRECCION_ASIGNACION DIRECCION_ASIGNACION[]
+
+  @@index([empleado_id], map: "IX_ASIGNACION_empleado_id")
+  @@index([estado], map: "IX_ASIGNACION_estado")
+  @@index([fecha_asignacion], map: "IX_ASIGNACION_fecha_asignacion")
+  @@index([tecnico_id], map: "IX_ASIGNACION_tecnico_id")
+}
+
+model CAPACIDAD {
+  id          Int          @id(map: "PK_CAPACIDAD") @default(autoincrement())
+  valor       Decimal      @db.Decimal(12, 2)
+  unidad      String       @db.VarChar(10)
+  descripcion String?      @db.VarChar(150)
+  created_at  DateTime
+  created_by  Int?
+  updated_at  DateTime?
+  updated_by  Int?
+  deleted_at  DateTime?
+  deleted_by  Int?
+  ip_origen   String?      @db.VarChar(45)
+  user_agent  String?      @db.VarChar(500)
+  COMPONENTE  COMPONENTE[]
+  USB         USB[]
+
+  @@unique([valor, unidad], map: "UQ_CAPACIDAD_1")
+}
+
+model COMPONENTE {
+  id                 Int              @id(map: "PK_COMPONENTE") @default(autoincrement())
+  tipo_componente_id Int
+  nombre             String           @db.VarChar(150)
+  marca_id           Int?
+  modelo             String?          @db.VarChar(150)
+  velocidad_id       Int?
+  capacidad_id       Int?
+  observacion        String?          @db.VarChar(Max)
+  created_at         DateTime
+  created_by         Int?
+  updated_at         DateTime?
+  updated_by         Int?
+  deleted_at         DateTime?
+  deleted_by         Int?
+  ip_origen          String?          @db.VarChar(45)
+  user_agent         String?          @db.VarChar(500)
+  CAPACIDAD          CAPACIDAD?       @relation(fields: [capacidad_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_COMPONENTE_capacidad_id")
+  MARCA_ACTIVO       MARCA_ACTIVO?    @relation(fields: [marca_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_COMPONENTE_marca_id")
+  TIPO_COMPONENTE    TIPO_COMPONENTE  @relation(fields: [tipo_componente_id], references: [id], onUpdate: NoAction, map: "FK_COMPONENTE_tipo_componente_id")
+  VELOCIDAD          VELOCIDAD?       @relation(fields: [velocidad_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_COMPONENTE_velocidad_id")
+  COMPOSICION_HW     COMPOSICION_HW[]
+
+  @@index([capacidad_id], map: "IX_COMPONENTE_capacidad_id")
+  @@index([marca_id], map: "IX_COMPONENTE_marca_id")
+  @@index([tipo_componente_id], map: "IX_COMPONENTE_tipo_componente_id")
+  @@index([velocidad_id], map: "IX_COMPONENTE_velocidad_id")
+}
+
+model COMPOSICION_HW {
+  id                Int        @id(map: "PK_COMPOSICION_HW") @default(autoincrement())
+  activo_id         Int
+  componente_id     Int
+  cantidad          Int
+  ubicacion         String?    @db.VarChar(100)
+  serial_componente String?    @db.VarChar(100)
+  fecha_instalacion DateTime?  @db.Date
+  observacion       String?    @db.VarChar(Max)
+  created_at        DateTime
+  created_by        Int?
+  updated_at        DateTime?
+  updated_by        Int?
+  deleted_at        DateTime?
+  deleted_by        Int?
+  ip_origen         String?    @db.VarChar(45)
+  user_agent        String?    @db.VarChar(500)
+  ACTIVO            ACTIVO     @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_COMPOSICION_HW_activo_id")
+  COMPONENTE        COMPONENTE @relation(fields: [componente_id], references: [id], onDelete: Cascade, map: "FK_COMPOSICION_HW_componente_id")
+
+  @@unique([activo_id, componente_id, ubicacion], map: "UQ_COMPOSICION_HW_1")
+  @@index([activo_id], map: "IX_COMPOSICION_HW_activo_id")
+  @@index([componente_id], map: "IX_COMPOSICION_HW_componente_id")
+}
+
+model COMPOSICION_SW {
+  id                Int       @id(map: "PK_COMPOSICION_SW") @default(autoincrement())
+  activo_id         Int
+  software_id       Int
+  version_instalada String?   @db.VarChar(50)
+  licencia          String?   @db.VarChar(150)
+  ruta_instalador   String?   @db.VarChar(Max)
+  fecha_instalacion DateTime? @db.Date
+  observacion       String?   @db.VarChar(Max)
+  created_at        DateTime
+  created_by        Int?
+  updated_at        DateTime?
+  updated_by        Int?
+  deleted_at        DateTime?
+  deleted_by        Int?
+  ip_origen         String?   @db.VarChar(45)
+  user_agent        String?   @db.VarChar(500)
+  ACTIVO            ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_COMPOSICION_SW_activo_id")
+  SOFTWARE          SOFTWARE  @relation(fields: [software_id], references: [id], onDelete: Cascade, map: "FK_COMPOSICION_SW_software_id")
+
+  @@unique([activo_id, software_id], map: "UQ_COMPOSICION_SW_1")
+  @@index([activo_id], map: "IX_COMPOSICION_SW_activo_id")
+  @@index([software_id], map: "IX_COMPOSICION_SW_software_id")
+}
+
+model COMPUTADOR {
+  activo_id         Int       @id(map: "PK_COMPUTADOR")
+  direccion_ip      String?   @db.VarChar(45)
+  desktop_name      String?   @db.VarChar(150)
+  es_dominio        Boolean?
+  sistema_operativo String?   @db.VarChar(100)
+  created_at        DateTime
+  created_by        Int?
+  updated_at        DateTime?
+  updated_by        Int?
+  deleted_at        DateTime?
+  deleted_by        Int?
+  ip_origen         String?   @db.VarChar(45)
+  user_agent        String?   @db.VarChar(500)
+  ACTIVO            ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_COMPUTADOR_activo_id")
+}
+
+model DETALLE_ASIGNACION {
+  id            Int        @id(map: "PK_DETALLE_ASIGNACION") @default(autoincrement())
+  activo_id     Int
+  asignacion_id Int
+  observacion   String?    @db.VarChar(Max)
+  created_at    DateTime
+  created_by    Int?
+  updated_at    DateTime?
+  updated_by    Int?
+  deleted_at    DateTime?
+  deleted_by    Int?
+  ip_origen     String?    @db.VarChar(45)
+  user_agent    String?    @db.VarChar(500)
+  ACTIVO        ACTIVO     @relation(fields: [activo_id], references: [id], onUpdate: NoAction, map: "FK_DETALLE_ASIGNACION_activo_id")
+  ASIGNACION    ASIGNACION @relation(fields: [asignacion_id], references: [id], onDelete: Cascade, map: "FK_DETALLE_ASIGNACION_asignacion_id")
+
+  @@unique([activo_id, asignacion_id], map: "UQ_DETALLE_ASIGNACION_1")
+  @@index([activo_id], map: "IX_DETALLE_ASIGNACION_activo_id")
+  @@index([asignacion_id], map: "IX_DETALLE_ASIGNACION_asignacion_id")
+}
+
+model DETALLE_MANTENIMIENTO {
+  id                    Int           @id(map: "PK_DETALLE_MANTENIMIENTO") @default(autoincrement())
+  mantenimiento_id      Int
+  detalle_mantenimiento String        @db.VarChar(Max)
+  fecha                 DateTime?
+  evidencia_foto_ruta   String?       @db.VarChar(Max)
+  created_at            DateTime
+  created_by            Int?
+  updated_at            DateTime?
+  updated_by            Int?
+  deleted_at            DateTime?
+  deleted_by            Int?
+  ip_origen             String?       @db.VarChar(45)
+  user_agent            String?       @db.VarChar(500)
+  MANTENIMIENTO         MANTENIMIENTO @relation(fields: [mantenimiento_id], references: [id], onDelete: Cascade, map: "FK_DETALLE_MANTENIMIENTO_mantenimiento_id")
+
+  @@index([mantenimiento_id], map: "IX_DETALLE_MANTENIMIENTO_mantenimiento_id")
+}
+
+model DETALLE_PUESTOS_TRABAJO {
+  id              Int             @id(map: "PK_DETALLE_PUESTOS_TRABAJO") @default(autoincrement())
+  puesto_id       Int
+  activo_id       Int
+  observacion     String?         @db.VarChar(Max)
+  created_at      DateTime
+  created_by      Int?
+  updated_at      DateTime?
+  updated_by      Int?
+  deleted_at      DateTime?
+  deleted_by      Int?
+  ip_origen       String?         @db.VarChar(45)
+  user_agent      String?         @db.VarChar(500)
+  ACTIVO          ACTIVO          @relation(fields: [activo_id], references: [id], onUpdate: NoAction, map: "FK_DETALLE_PUESTOS_TRABAJO_activo_id")
+  PUESTOS_TRABAJO PUESTOS_TRABAJO @relation(fields: [puesto_id], references: [id], onDelete: Cascade, map: "FK_DETALLE_PUESTOS_TRABAJO_puesto_id")
+
+  @@unique([puesto_id, activo_id], map: "UQ_DETALLE_PUESTOS_TRABAJO_1")
+  @@index([activo_id], map: "IX_DETALLE_PUESTOS_TRABAJO_activo_id")
+  @@index([puesto_id], map: "IX_DETALLE_PUESTOS_TRABAJO_puesto_id")
+}
+
+model DIRECCION_ASIGNACION {
+  id            Int        @id(map: "PK_DIRECCION_ASIGNACION") @default(autoincrement())
+  asignacion_id Int
+  direccion     String     @db.VarChar(255)
+  created_at    DateTime
+  created_by    Int?
+  updated_at    DateTime?
+  updated_by    Int?
+  deleted_at    DateTime?
+  deleted_by    Int?
+  ip_origen     String?    @db.VarChar(45)
+  user_agent    String?    @db.VarChar(500)
+  ASIGNACION    ASIGNACION @relation(fields: [asignacion_id], references: [id], onDelete: Cascade, map: "FK_DIRECCION_ASIGNACION_asignacion_id")
+
+  @@index([asignacion_id], map: "IX_DIRECCION_ASIGNACION_asignacion_id")
+}
+
+model EMPLEADO_REF {
+  id                 Int           @id(map: "PK_EMPLEADO_REF") @default(autoincrement())
+  id_persona_externa Int           @unique(map: "UQ_EMPLEADO_REF_id_persona_externa")
+  numero_documento   String        @db.VarChar(30)
+  nombre_completo    String        @db.VarChar(200)
+  area               String?       @db.VarChar(150)
+  cargo              String?       @db.VarChar(150)
+  sede               String?       @db.VarChar(150)
+  estado_contrato    String?       @db.VarChar(30)
+  activo             Boolean
+  sincronizado_en    DateTime?
+  created_at         DateTime
+  created_by         Int?
+  updated_at         DateTime?
+  updated_by         Int?
+  deleted_at         DateTime?
+  deleted_by         Int?
+  ip_origen          String?       @db.VarChar(45)
+  user_agent         String?       @db.VarChar(500)
+  ASIGNACION         ASIGNACION[]
+  USUARIO_APP        USUARIO_APP[]
+
+  @@index([activo], map: "IX_EMPLEADO_REF_activo")
+  @@index([numero_documento], map: "IX_EMPLEADO_REF_numero_documento")
+}
+
+model ESTADO_ACTIVO {
+  id            Int       @id(map: "PK_ESTADO_ACTIVO") @default(autoincrement())
+  estado_activo String    @unique(map: "UQ_ESTADO_ACTIVO_estado_activo") @db.VarChar(100)
+  observacion   String?   @db.VarChar(Max)
+  created_at    DateTime
+  created_by    Int?
+  updated_at    DateTime?
+  updated_by    Int?
+  deleted_at    DateTime?
+  deleted_by    Int?
+  ip_origen     String?   @db.VarChar(45)
+  user_agent    String?   @db.VarChar(500)
+  ACTIVO        ACTIVO[]
+}
+
+model ESTADO_MANTENIMIENTO {
+  id                   Int             @id(map: "PK_ESTADO_MANTENIMIENTO") @default(autoincrement())
+  estado_mantenimiento String          @unique(map: "UQ_ESTADO_MANTENIMIENTO_estado_mantenimiento") @db.VarChar(100)
+  observacion          String?         @db.VarChar(Max)
+  created_at           DateTime
+  created_by           Int?
+  updated_at           DateTime?
+  updated_by           Int?
+  deleted_at           DateTime?
+  deleted_by           Int?
+  ip_origen            String?         @db.VarChar(45)
+  user_agent           String?         @db.VarChar(500)
+  MANTENIMIENTO        MANTENIMIENTO[]
+}
+
+model FIREWALL {
+  activo_id  Int       @id(map: "PK_FIREWALL")
+  firmware   String?   @db.VarChar(100)
+  tipo_wan   String?   @db.VarChar(100)
+  licencia   String?   @db.VarChar(100)
+  created_at DateTime
+  created_by Int?
+  updated_at DateTime?
+  updated_by Int?
+  deleted_at DateTime?
+  deleted_by Int?
+  ip_origen  String?   @db.VarChar(45)
+  user_agent String?   @db.VarChar(500)
+  ACTIVO     ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_FIREWALL_activo_id")
+}
+
+model MANTENIMIENTO {
+  id                                                            Int                     @id(map: "PK_MANTENIMIENTO") @default(autoincrement())
+  fecha_programacion                                            DateTime?
+  fecha_realizacion                                             DateTime?
+  es_programado                                                 Boolean
+  activo_id                                                     Int
+  tecnico_asignador_id                                          Int?
+  tecnico_responsable_id                                        Int?
+  tipo_mantenimiento_id                                         Int
+  estado_man_id                                                 Int
+  tiene_caso                                                    Boolean
+  observacion                                                   String?                 @db.VarChar(Max)
+  created_at                                                    DateTime
+  created_by                                                    Int?
+  updated_at                                                    DateTime?
+  updated_by                                                    Int?
+  deleted_at                                                    DateTime?
+  deleted_by                                                    Int?
+  ip_origen                                                     String?                 @db.VarChar(45)
+  user_agent                                                    String?                 @db.VarChar(500)
+  DETALLE_MANTENIMIENTO                                         DETALLE_MANTENIMIENTO[]
+  ACTIVO                                                        ACTIVO                  @relation(fields: [activo_id], references: [id], onUpdate: NoAction, map: "FK_MANTENIMIENTO_activo_id")
+  ESTADO_MANTENIMIENTO                                          ESTADO_MANTENIMIENTO    @relation(fields: [estado_man_id], references: [id], onUpdate: NoAction, map: "FK_MANTENIMIENTO_estado_man_id")
+  USUARIO_APP_MANTENIMIENTO_tecnico_asignador_idToUSUARIO_APP   USUARIO_APP?            @relation("MANTENIMIENTO_tecnico_asignador_idToUSUARIO_APP", fields: [tecnico_asignador_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MANTENIMIENTO_tecnico_asignador_id")
+  USUARIO_APP_MANTENIMIENTO_tecnico_responsable_idToUSUARIO_APP USUARIO_APP?            @relation("MANTENIMIENTO_tecnico_responsable_idToUSUARIO_APP", fields: [tecnico_responsable_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MANTENIMIENTO_tecnico_responsable_id")
+  TIPO_MANTENIMIENTO                                            TIPO_MANTENIMIENTO      @relation(fields: [tipo_mantenimiento_id], references: [id], onUpdate: NoAction, map: "FK_MANTENIMIENTO_tipo_mantenimiento_id")
+
+  @@index([activo_id], map: "IX_MANTENIMIENTO_activo_id")
+  @@index([estado_man_id], map: "IX_MANTENIMIENTO_estado_man_id")
+  @@index([fecha_programacion], map: "IX_MANTENIMIENTO_fecha_programacion")
+  @@index([tecnico_asignador_id], map: "IX_MANTENIMIENTO_tecnico_asignador_id")
+  @@index([tecnico_responsable_id], map: "IX_MANTENIMIENTO_tecnico_responsable_id")
+  @@index([tipo_mantenimiento_id], map: "IX_MANTENIMIENTO_tipo_mantenimiento_id")
+}
+
+model MARCA_ACTIVO {
+  id            Int             @id(map: "PK_MARCA_ACTIVO") @default(autoincrement())
+  marca_activo  String          @unique(map: "UQ_MARCA_ACTIVO_marca_activo") @db.VarChar(100)
+  observacion   String?         @db.VarChar(Max)
+  created_at    DateTime
+  created_by    Int?
+  updated_at    DateTime?
+  updated_by    Int?
+  deleted_at    DateTime?
+  deleted_by    Int?
+  ip_origen     String?         @db.VarChar(45)
+  user_agent    String?         @db.VarChar(500)
+  COMPONENTE    COMPONENTE[]
+  MODELO_ACTIVO MODELO_ACTIVO[]
+}
+
+model MODELO_ACTIVO {
+  id            Int          @id(map: "PK_MODELO_ACTIVO") @default(autoincrement())
+  marca_id      Int
+  modelo_activo String       @db.VarChar(150)
+  observacion   String?      @db.VarChar(Max)
+  created_at    DateTime
+  created_by    Int?
+  updated_at    DateTime?
+  updated_by    Int?
+  deleted_at    DateTime?
+  deleted_by    Int?
+  ip_origen     String?      @db.VarChar(45)
+  user_agent    String?      @db.VarChar(500)
+  ACTIVO        ACTIVO[]
+  MARCA_ACTIVO  MARCA_ACTIVO @relation(fields: [marca_id], references: [id], onUpdate: NoAction, map: "FK_MODELO_ACTIVO_marca_id")
+
+  @@unique([marca_id, modelo_activo], map: "UQ_MODELO_ACTIVO_1")
+}
+
+model MONITOR {
+  activo_id       Int       @id(map: "PK_MONITOR")
+  frecuencia_hz   Decimal?  @db.Decimal(6, 2)
+  tamano_pulgadas Decimal?  @db.Decimal(5, 2)
+  resolucion      String?   @db.VarChar(50)
+  created_at      DateTime
+  created_by      Int?
+  updated_at      DateTime?
+  updated_by      Int?
+  deleted_at      DateTime?
+  deleted_by      Int?
+  ip_origen       String?   @db.VarChar(45)
+  user_agent      String?   @db.VarChar(500)
+  ACTIVO          ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_MONITOR_activo_id")
+}
+
+model MOUSE {
+  activo_id  Int       @id(map: "PK_MOUSE")
+  tipo_mouse String?   @db.VarChar(50)
+  created_at DateTime
+  created_by Int?
+  updated_at DateTime?
+  updated_by Int?
+  deleted_at DateTime?
+  deleted_by Int?
+  ip_origen  String?   @db.VarChar(45)
+  user_agent String?   @db.VarChar(500)
+  ACTIVO     ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_MOUSE_activo_id")
+}
+
+model PUESTOS_TRABAJO {
+  id                      Int                       @id(map: "PK_PUESTOS_TRABAJO") @default(autoincrement())
+  puesto                  String                    @db.VarChar(150)
+  area_sede_id            Int
+  observacion             String?                   @db.VarChar(Max)
+  created_at              DateTime
+  created_by              Int?
+  updated_at              DateTime?
+  updated_by              Int?
+  deleted_at              DateTime?
+  deleted_by              Int?
+  ip_origen               String?                   @db.VarChar(45)
+  user_agent              String?                   @db.VarChar(500)
+  DETALLE_PUESTOS_TRABAJO DETALLE_PUESTOS_TRABAJO[]
+  AREAS_SEDE              AREAS_SEDE                @relation(fields: [area_sede_id], references: [id], onUpdate: NoAction, map: "FK_PUESTOS_TRABAJO_area_sede_id")
+
+  @@unique([puesto, area_sede_id], map: "UQ_PUESTOS_TRABAJO_1")
+  @@index([area_sede_id], map: "IX_PUESTOS_TRABAJO_area_sede_id")
+}
+
+model ROUTER {
+  activo_id      Int       @id(map: "PK_ROUTER")
+  firmware       String?   @db.VarChar(100)
+  tipo_wan       String?   @db.VarChar(100)
+  numero_puertos Int?
+  created_at     DateTime
+  created_by     Int?
+  updated_at     DateTime?
+  updated_by     Int?
+  deleted_at     DateTime?
+  deleted_by     Int?
+  ip_origen      String?   @db.VarChar(45)
+  user_agent     String?   @db.VarChar(500)
+  ACTIVO         ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_ROUTER_activo_id")
+}
+
+model SOFTWARE {
+  id               Int              @id(map: "PK_SOFTWARE") @default(autoincrement())
+  tipo_software_id Int
+  nombre           String           @db.VarChar(150)
+  version          String?          @db.VarChar(50)
+  editorial        String?          @db.VarChar(150)
+  observacion      String?          @db.VarChar(Max)
+  created_at       DateTime
+  created_by       Int?
+  updated_at       DateTime?
+  updated_by       Int?
+  deleted_at       DateTime?
+  deleted_by       Int?
+  ip_origen        String?          @db.VarChar(45)
+  user_agent       String?          @db.VarChar(500)
+  COMPOSICION_SW   COMPOSICION_SW[]
+  TIPO_SOFTWARE    TIPO_SOFTWARE    @relation(fields: [tipo_software_id], references: [id], onUpdate: NoAction, map: "FK_SOFTWARE_tipo_software_id")
+
+  @@unique([nombre, version], map: "UQ_SOFTWARE_1")
+  @@index([tipo_software_id], map: "IX_SOFTWARE_tipo_software_id")
+}
+
+model SWITCH {
+  activo_id      Int       @id(map: "PK_SWITCH")
+  firmware       String?   @db.VarChar(100)
+  gestionable    Boolean?
+  numero_puertos Int?
+  created_at     DateTime
+  created_by     Int?
+  updated_at     DateTime?
+  updated_by     Int?
+  deleted_at     DateTime?
+  deleted_by     Int?
+  ip_origen      String?   @db.VarChar(45)
+  user_agent     String?   @db.VarChar(500)
+  ACTIVO         ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_SWITCH_activo_id")
+}
+
+model TECLADO {
+  activo_id    Int       @id(map: "PK_TECLADO")
+  entrada_tipo String?   @db.VarChar(50)
+  tipo_teclado String?   @db.VarChar(50)
+  created_at   DateTime
+  created_by   Int?
+  updated_at   DateTime?
+  updated_by   Int?
+  deleted_at   DateTime?
+  deleted_by   Int?
+  ip_origen    String?   @db.VarChar(45)
+  user_agent   String?   @db.VarChar(500)
+  ACTIVO       ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_TECLADO_activo_id")
+}
+
+model TIPO_ACTIVO {
+  id          Int       @id(map: "PK_TIPO_ACTIVO") @default(autoincrement())
+  tipo_activo String    @unique(map: "UQ_TIPO_ACTIVO_tipo_activo") @db.VarChar(100)
+  observacion String?   @db.VarChar(Max)
+  created_at  DateTime
+  created_by  Int?
+  updated_at  DateTime?
+  updated_by  Int?
+  deleted_at  DateTime?
+  deleted_by  Int?
+  ip_origen   String?   @db.VarChar(45)
+  user_agent  String?   @db.VarChar(500)
+  ACTIVO      ACTIVO[]
+}
+
+model TIPO_COMPONENTE {
+  id          Int          @id(map: "PK_TIPO_COMPONENTE") @default(autoincrement())
+  nombre      String       @unique(map: "UQ_TIPO_COMPONENTE_nombre") @db.VarChar(100)
+  observacion String?      @db.VarChar(Max)
+  created_at  DateTime
+  created_by  Int?
+  updated_at  DateTime?
+  updated_by  Int?
+  deleted_at  DateTime?
+  deleted_by  Int?
+  ip_origen   String?      @db.VarChar(45)
+  user_agent  String?      @db.VarChar(500)
+  COMPONENTE  COMPONENTE[]
+}
+
+model TIPO_MANTENIMIENTO {
+  id                 Int             @id(map: "PK_TIPO_MANTENIMIENTO") @default(autoincrement())
+  tipo_mantenimiento String          @unique(map: "UQ_TIPO_MANTENIMIENTO_tipo_mantenimiento") @db.VarChar(100)
+  observacion        String?         @db.VarChar(Max)
+  created_at         DateTime
+  created_by         Int?
+  updated_at         DateTime?
+  updated_by         Int?
+  deleted_at         DateTime?
+  deleted_by         Int?
+  ip_origen          String?         @db.VarChar(45)
+  user_agent         String?         @db.VarChar(500)
+  MANTENIMIENTO      MANTENIMIENTO[]
+}
+
+model TIPO_SOFTWARE {
+  id          Int        @id(map: "PK_TIPO_SOFTWARE") @default(autoincrement())
+  nombre      String     @unique(map: "UQ_TIPO_SOFTWARE_nombre") @db.VarChar(100)
+  observacion String?    @db.VarChar(Max)
+  created_at  DateTime
+  created_by  Int?
+  updated_at  DateTime?
+  updated_by  Int?
+  deleted_at  DateTime?
+  deleted_by  Int?
+  ip_origen   String?    @db.VarChar(45)
+  user_agent  String?    @db.VarChar(500)
+  SOFTWARE    SOFTWARE[]
+}
+
+model USB {
+  activo_id    Int        @id(map: "PK_USB")
+  tipo_usb     String?    @db.VarChar(50)
+  velocidad_id Int?
+  capacidad_id Int?
+  created_at   DateTime
+  created_by   Int?
+  updated_at   DateTime?
+  updated_by   Int?
+  deleted_at   DateTime?
+  deleted_by   Int?
+  ip_origen    String?    @db.VarChar(45)
+  user_agent   String?    @db.VarChar(500)
+  ACTIVO       ACTIVO     @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_USB_activo_id")
+  CAPACIDAD    CAPACIDAD? @relation(fields: [capacidad_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_USB_capacidad_id")
+  VELOCIDAD    VELOCIDAD? @relation(fields: [velocidad_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_USB_velocidad_id")
+
+  @@index([capacidad_id], map: "IX_USB_capacidad_id")
+  @@index([velocidad_id], map: "IX_USB_velocidad_id")
+}
+
+model USUARIO_APP {
+  id                                                              Int             @id(map: "PK_USUARIO_APP") @default(autoincrement())
+  empleado_ref_id                                                 Int?
+  usuario                                                         String          @unique(map: "UQ_USUARIO_APP_usuario") @db.VarChar(100)
+  email                                                           String?         @db.VarChar(150)
+  rol                                                             String          @db.VarChar(30)
+  activo                                                          Boolean
+  created_at                                                      DateTime
+  created_by                                                      Int?
+  updated_at                                                      DateTime?
+  updated_by                                                      Int?
+  deleted_at                                                      DateTime?
+  deleted_by                                                      Int?
+  ip_origen                                                       String?         @db.VarChar(45)
+  user_agent                                                      String?         @db.VarChar(500)
+  ACTIVO                                                          ACTIVO[]
+  ASIGNACION                                                      ASIGNACION[]
+  MANTENIMIENTO_MANTENIMIENTO_tecnico_asignador_idToUSUARIO_APP   MANTENIMIENTO[] @relation("MANTENIMIENTO_tecnico_asignador_idToUSUARIO_APP")
+  MANTENIMIENTO_MANTENIMIENTO_tecnico_responsable_idToUSUARIO_APP MANTENIMIENTO[] @relation("MANTENIMIENTO_tecnico_responsable_idToUSUARIO_APP")
+  EMPLEADO_REF                                                    EMPLEADO_REF?   @relation(fields: [empleado_ref_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_USUARIO_APP_empleado_ref_id")
+
+  @@index([empleado_ref_id], map: "IX_USUARIO_APP_empleado_ref_id")
+}
+
+model VELOCIDAD {
+  id             Int          @id(map: "PK_VELOCIDAD") @default(autoincrement())
+  nombre         String       @unique(map: "UQ_VELOCIDAD_nombre") @db.VarChar(100)
+  valor_estandar Decimal?     @db.Decimal(12, 2)
+  unidad         String?      @db.VarChar(10)
+  categoria      String?      @db.VarChar(20)
+  observacion    String?      @db.VarChar(Max)
+  created_at     DateTime
+  created_by     Int?
+  updated_at     DateTime?
+  updated_by     Int?
+  deleted_at     DateTime?
+  deleted_by     Int?
+  ip_origen      String?      @db.VarChar(45)
+  user_agent     String?      @db.VarChar(500)
+  COMPONENTE     COMPONENTE[]
+  USB            USB[]
+}

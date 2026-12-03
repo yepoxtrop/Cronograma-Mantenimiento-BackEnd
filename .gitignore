@@ -11,3 +11,12 @@ dist/
 *.jpg
 *.jpg
 *.pdf
+/src/generated/prisma
+/src/generated/prisma
+/.agents
+/.claude
+/.windsurf
+/__pycache__/
+
+
+!/src/database/data/*.csv

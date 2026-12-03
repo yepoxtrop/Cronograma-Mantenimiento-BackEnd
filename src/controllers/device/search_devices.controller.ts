@@ -2,6 +2,18 @@ import { DeviceFilters } from '../../classes/device_filter';
 import { searchDevices } from '../../modules/device/search_devices';
 import { type Request, type Response, type NextFunction } from 'express';
 
+/**
+ * Atiende la solicitud para buscar dispositivos según los filtros recibidos
+ * como parámetros de consulta.
+ *
+ * Convierte a mayúsculas los valores de `serial`, `model`, `brand` y
+ * `location`; `shield` se envía sin cambios al módulo de búsqueda.
+ *
+ * @param req Solicitud HTTP con los filtros de búsqueda en `req.query`.
+ * @param res Respuesta HTTP con los dispositivos encontrados o un mensaje de error.
+ * @returns Una respuesta JSON con estado 200 si la consulta tiene resultados,
+ * 404 si no devuelve datos o 500 si ocurre un error.
+ */
 export const searchDevicesController = async (req:Request, res:Response) =>{
     const { serial, shield, model, brand, location } = req.query;
     const filters:DeviceFilters = {

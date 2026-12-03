@@ -1,0 +1,104 @@
+﻿id;marca;observacion
+1;HP;Fabricante de computadores, impresoras y soluciones tecnológicas para empresas, educación y uso personal.
+2;Dell;Fabricante de computadores, servidores y soluciones de infraestructura tecnológica para empresas y consumidores.
+3;Lenovo;Fabricante de computadores, estaciones de trabajo y dispositivos tecnológicos para empresas y consumidores.
+4;NVIDIA;Empresa de tecnología especializada en unidades de procesamiento gráfico y plataformas de cómputo acelerado.
+5;AMD;Fabricante de procesadores, unidades de procesamiento gráfico y otras tecnologías de cómputo.
+6;Intel;Fabricante de procesadores, circuitos integrados y tecnologías para computadores y centros de datos.
+7;Samsung;Fabricante de productos electrónicos, dispositivos móviles, pantallas y componentes semiconductores.
+8;Micron;Fabricante de memorias y soluciones de almacenamiento basadas en semiconductores.
+9;Kingston;Fabricante de módulos de memoria y productos de almacenamiento para computadores y otros dispositivos.
+10;TP-Link;Fabricante de equipos y soluciones de conectividad, como routers, switches y puntos de acceso.
+11;Huawei;Empresa de tecnología y telecomunicaciones que desarrolla equipos de red, dispositivos y soluciones empresariales.
+12;Cisco;Empresa de tecnología especializada en redes, comunicaciones y soluciones de infraestructura y seguridad.
+13;Fortinet;Empresa de ciberseguridad que ofrece soluciones de protección de redes y dispositivos.
+14;Western Digital;Fabricante de unidades y soluciones de almacenamiento de datos.
+15;Patriot;Marca de componentes para computadores, incluidas memorias, almacenamiento y periféricos.
+16;Toshiba;Empresa de tecnología y electrónica con productos y soluciones para almacenamiento e infraestructura.
+17;Fujitsu;Empresa de tecnología que ofrece computadores, servidores y servicios de infraestructura informática.
+18;VAIO;Marca de computadores personales y productos electrónicos.
+19;Tenda;Fabricante de equipos de conectividad y redes para hogares y pequeñas empresas.
+20;Alcatel;Marca de dispositivos de telecomunicaciones y productos electrónicos.
+21;3Com;Marca asociada a productos y soluciones de redes informáticas.
+22;Zyxel;Fabricante de equipos y soluciones de conectividad, redes y seguridad.
+23;Genius;Marca de periféricos para computadores, incluidos teclados, ratones y dispositivos de audio.
+24;Microsoft;Empresa de tecnología que desarrolla software, sistemas operativos, servicios en la nube y dispositivos.
+25;Logitech;Fabricante de periféricos y accesorios para computadores, videoconferencias y colaboración.
+26;Techno Quality;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+27;Startec;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+28;EXA;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+29;Omega;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+30;BenQ;Fabricante de monitores, proyectores y productos electrónicos de visualización.
+31;LG;Fabricante de productos electrónicos, pantallas y dispositivos para el hogar y la empresa.
+32;MEGA;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+33;EZI;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+34;Acer;Fabricante de computadores, monitores y dispositivos tecnológicos.
+35;Grandstream;Fabricante de soluciones de comunicaciones IP, telefonía y redes.
+36;Panasonic;Fabricante de productos electrónicos y soluciones para comunicaciones y empresas.
+37;Imation;Marca asociada a productos de almacenamiento y medios de grabación.
+38;Jeway;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+39;SAT PCS;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+40;XKIM;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+41;Jawan;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+42;IBM;Empresa de tecnología que ofrece soluciones de cómputo, servidores, almacenamiento y servicios empresariales.
+43;Ricoh;Fabricante de impresoras, equipos multifunción y soluciones de gestión documental.
+44;Wyse;Marca de dispositivos de cliente ligero y soluciones de acceso a escritorios virtuales, asociada a Dell.
+45;ADATA;Fabricante de memorias, unidades de almacenamiento y componentes para computadores.
+46;UWOB;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+47;Jaltech;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+48;Philips;Fabricante de productos electrónicos, pantallas y soluciones de visualización.
+49;Seagate;Fabricante de unidades y soluciones de almacenamiento de datos.
+50;Epson;Fabricante de impresoras, escáneres, proyectores y soluciones de imagen.
+51;Newline;Fabricante de pantallas interactivas y soluciones de colaboración para educación y empresas.
+52;ALFA;Marca asociada a adaptadores inalámbricos y equipos de conectividad de red.
+53;Vixzion;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+54;XXKIM;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+55;Encore;Marca asociada a productos y equipos de conectividad de red.
+56;ACE;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+57;Zebra;Fabricante de impresoras de etiquetas, lectores de códigos de barras y soluciones de identificación.
+58;SECO;Empresa de tecnología especializada en plataformas de cómputo integrado e industrial.
+59;PCK;"Marca o proveedor reportado en el inventario; fabricante y línea de productos por confirmar."
+60;Liebert;Marca de soluciones de protección eléctrica, energía y climatización para infraestructura de TI.
+61;Symbol;Marca asociada a lectores de códigos de barras y equipos de captura de datos, actualmente parte de Zebra.
+62;Lexma;Marca asociada a periféricos y accesorios para computadores.
+63;Genérica;Marca no identificada o sin fabricante conocido en el inventario.
+64;AOC;Fabricante de monitores y pantallas para computador.
+65;AOSIF;"Marca detectada en el inventario ACS; descripción por validar."
+66;Bestec;Fabricante de fuentes de alimentación para equipos de cómputo.
+67;CEFC;"Marca detectada en el inventario ACS; descripción por validar."
+68;Compaq;Línea de computadores corporativos, actualmente parte de HP.
+69;D-Link;Fabricante de equipos de conectividad y redes.
+70;Digital Persona;Fabricante de lectores biométricos de huella.
+71;Draytek;Fabricante de routers, switches y soluciones de red.
+72;Earrock;"Marca detectada en el inventario ACS; descripción por validar."
+73;EAST;"Marca detectada en el inventario ACS; descripción por validar."
+74;Guaya;"Marca detectada en el inventario ACS; descripción por validar."
+75;Hikvision;Fabricante de equipos de videovigilancia y seguridad.
+76;Honeywell;Fabricante de soluciones de automatización, seguridad y control.
+77;Janus;"Marca detectada en el inventario ACS; descripción por validar."
+78;KIPOR;Fabricante de plantas eléctricas y equipos de energía.
+79;Lite-On;Fabricante de componentes y periféricos para computador.
+80;Motorola;Fabricante de equipos de comunicaciones y redes.
+81;Netac;Fabricante de memorias y soluciones de almacenamiento.
+82;Ovleng;"Marca detectada en el inventario ACS; descripción por validar."
+83;Panatel;"Marca detectada en el inventario ACS; descripción por validar."
+84;PC Smart;Fabricante de computadores y equipos de cómputo.
+85;Powest Titan;Fabricante de equipos de protección eléctrica y energía.
+86;Proview;Fabricante de monitores y pantallas.
+87;Pulpo;"Marca detectada en el inventario ACS; descripción por validar."
+88;Qcom;Fabricante de equipos de conectividad y redes.
+89;QNAP;Fabricante de soluciones de almacenamiento en red (NAS).
+90;Ramitech;"Marca detectada en el inventario ACS; descripción por validar."
+91;Sekure ID;Fabricante de equipos de control de acceso e identificación.
+92;Trednet;Fabricante de equipos de conectividad y redes.
+93;Tudson;"Marca detectada en el inventario ACS; descripción por validar."
+94;UNI-T;Fabricante de instrumentos de medición electrónica.
+95;Unitec;"Marca detectada en el inventario ACS; descripción por validar."
+96;Vertir;"Marca detectada en el inventario ACS; descripción por validar."
+97;ViewSonic;Fabricante de monitores, proyectores y pantallas.
+98;VTA;"Marca detectada en el inventario ACS; descripción por validar."
+99;WIT;"Marca detectada en el inventario ACS; descripción por validar."
+100;Grandstream;Fabricante de teléfonos IP y soluciones de comunicación por voz sobre IP.
+101;Delta Electronics;Fabricante de soluciones de gestión de energía, componentes electrónicos y automatización.
+102;Generica;Marca genérica para activos cuyo fabricante no está identificado.
+103;Sin marca;Indica que el fabricante del activo no está especificado.
