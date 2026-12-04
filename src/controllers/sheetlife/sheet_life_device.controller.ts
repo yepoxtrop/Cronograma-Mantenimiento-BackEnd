@@ -1,7 +1,7 @@
 import { type Response } from 'express';
 import path from 'path';
 import { Device } from '../../classes/device';
-import { searchDetailDevice } from '../../modules/device/search_detail_device';
+import { searchDetailDevice } from '../../modules/activos/search_detail_device';
 import { bookDevice } from '../../modules/sheetlife/sheetlife_device';
 
 export const sheetLifeDeviceController = async (req: { params: { shield: string; format: string } }, res: Response) => {

@@ -621,7 +621,7 @@ BEGIN TRY
         (N'Ovleng', N'Marca detectada en el inventario ACS; descripción por validar.'),
         (N'Panatel', N'Marca detectada en el inventario ACS; descripción por validar.'),
         (N'PC Smart', N'Fabricante de computadores y equipos de cómputo.'),
-        (N'Powest', N'Fabricante de equipos de protección eléctrica y energía.'),
+        (N'Powest Titan', N'Fabricante de equipos de protección eléctrica y energía.'),
         (N'Proview', N'Fabricante de monitores y pantallas.'),
         (N'Pulpo', N'Marca detectada en el inventario ACS; descripción por validar.'),
         (N'Qcom', N'Fabricante de equipos de conectividad y redes.'),
@@ -635,7 +635,9 @@ BEGIN TRY
         (N'Vertir', N'Marca detectada en el inventario ACS; descripción por validar.'),
         (N'ViewSonic', N'Fabricante de monitores, proyectores y pantallas.'),
         (N'VTA', N'Marca detectada en el inventario ACS; descripción por validar.'),
-        (N'WIT', N'Marca detectada en el inventario ACS; descripción por validar.')
+        (N'WIT', N'Marca detectada en el inventario ACS; descripción por validar.'),
+        (N'Delta Electronics', N'Fabricante de soluciones de gestión de energía, componentes electrónicos y automatización.'),
+        (N'Sin marca', N'Indica que el fabricante del activo no está especificado.')
     ) AS v([marca_activo], [observacion])
     WHERE NOT EXISTS (
         SELECT 1 FROM [dbo].[MARCA_ACTIVO] t
@@ -1074,7 +1076,7 @@ BEGIN TRY
         (N'Patriot', N'SuperSonic RageLite'),
         (N'PC Smart', N'Mpc520l'),
         (N'Philips', N'170B'),
-        (N'Powest', N'Titan 10K'),
+        (N'Powest Titan', N'Titan 10K'),
         (N'Proview', N'900P'),
         (N'Qcom', N'24 PUERTOS'),
         (N'QNAP', N'TS873A-8G-US'),

@@ -1,5 +1,5 @@
 import { DeviceFilters } from '../../classes/device_filter';
-import { searchDevices } from '../../modules/device/search_devices';
+import { searchDevices } from '../../modules/activos/search_devices';
 import { type Request, type Response, type NextFunction } from 'express';
 
 /**

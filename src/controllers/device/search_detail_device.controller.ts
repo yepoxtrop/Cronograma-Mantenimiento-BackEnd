@@ -1,4 +1,4 @@
-import {searchDetailDevice} from '../../modules/device/search_detail_device';
+import {searchDetailDevice} from '../../modules/activos/search_detail_device';
 import { Device } from '../../classes/device';
 import { type Request, type Response, type NextFunction } from 'express';
 
