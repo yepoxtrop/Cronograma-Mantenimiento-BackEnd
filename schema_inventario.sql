@@ -299,6 +299,7 @@ CREATE TABLE [dbo].[ACTIVO] (
     [descripcion] NVARCHAR(150) NULL,
     [serial] VARCHAR(100) NULL,
     [placa] VARCHAR(100) NOT NULL,
+    [sede_ref_id] INT NULL,
     [estado_id] INT NOT NULL,
     [esVisible] BIT NOT NULL CONSTRAINT [DF_ACTIVO_esVisible] DEFAULT (1),
     [observacion] NVARCHAR(MAX) NULL,
@@ -665,6 +666,8 @@ ALTER TABLE [dbo].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_tipo_id] FOREIGN KEY ([tipo
 GO
 ALTER TABLE [dbo].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_modelo_id] FOREIGN KEY ([modelo_id]) REFERENCES [dbo].[MODELO_ACTIVO]([id]);
 GO
+ALTER TABLE [dbo].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_sede_ref_id] FOREIGN KEY ([sede_ref_id]) REFERENCES [dbo].[SEDES_REF]([id]);
+GO
 ALTER TABLE [dbo].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_estado_id] FOREIGN KEY ([estado_id]) REFERENCES [dbo].[ESTADO_ACTIVO]([id]);
 GO
 ALTER TABLE [dbo].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_tecnico_id] FOREIGN KEY ([tecnico_id]) REFERENCES [dbo].[USUARIO_APP]([id]);
@@ -838,6 +841,8 @@ GO
 CREATE INDEX [IX_PUESTOS_TRABAJO_area_sede_id] ON [dbo].[PUESTOS_TRABAJO] ([area_sede_id]);
 GO
 CREATE INDEX [IX_ACTIVO_modelo_id] ON [dbo].[ACTIVO] ([modelo_id]);
+GO
+CREATE INDEX [IX_ACTIVO_sede_ref_id] ON [dbo].[ACTIVO] ([sede_ref_id]);
 GO
 CREATE INDEX [IX_USB_velocidad_id] ON [dbo].[USB] ([velocidad_id]);
 GO
