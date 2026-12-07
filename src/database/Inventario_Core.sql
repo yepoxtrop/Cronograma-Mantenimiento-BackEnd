@@ -209,7 +209,6 @@ CREATE TABLE [dbo].[EMPLEADO_REF] (
     [area] VARCHAR(150) NULL,
     [cargo] VARCHAR(150) NULL,
     [sede] VARCHAR(150) NULL,
-    [estado_contrato] VARCHAR(30) NULL,
     [activo] BIT NOT NULL CONSTRAINT [DF_EMPLEADO_REF_activo] DEFAULT (1),
     [sincronizado_en] DATETIME2 NULL,
     [created_at] DATETIME2 NOT NULL CONSTRAINT [DF_EMPLEADO_REF_created_at] DEFAULT (SYSUTCDATETIME()),
@@ -242,10 +241,27 @@ CREATE TABLE [dbo].[USUARIO_APP] (
 );
 GO
 
+-- Sede de referencia; agrupa áreas de sede.
+CREATE TABLE [dbo].[SEDES_REF] (
+    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_SEDES_REF] PRIMARY KEY,
+    [nombre] VARCHAR(150) NOT NULL,
+    [observacion] VARCHAR(MAX) NULL,
+    [created_at] DATETIME2 NOT NULL CONSTRAINT [DF_SEDES_REF_created_at] DEFAULT (SYSUTCDATETIME()),
+    [created_by] INT NULL,
+    [updated_at] DATETIME2 NULL,
+    [updated_by] INT NULL,
+    [deleted_at] DATETIME2 NULL,
+    [deleted_by] INT NULL,
+    [ip_origen] VARCHAR(45) NULL,
+    [user_agent] VARCHAR(500) NULL
+);
+GO
+
 -- Área organizacional de una sede; agrupa puestos de trabajo.
 CREATE TABLE [dbo].[AREAS_SEDE] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_AREAS_SEDE] PRIMARY KEY,
     [area_se] VARCHAR(150) NOT NULL,
+    [sede_ref_id] INT NULL,
     [observacion] VARCHAR(MAX) NULL,
     [created_at] DATETIME2 NOT NULL CONSTRAINT [DF_AREAS_SEDE_created_at] DEFAULT (SYSUTCDATETIME()),
     [created_by] INT NULL,
@@ -279,21 +295,19 @@ GO
 CREATE TABLE [dbo].[ACTIVO] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ACTIVO] PRIMARY KEY,
     [tipo_id] INT NOT NULL,
-    [modelo_id] INT NULL,
+    [modelo_id] INT NOT NULL,
+    [descripcion] NVARCHAR(150) NULL,
     [serial] VARCHAR(100) NULL,
-    [placa] VARCHAR(100) NULL,
+    [placa] VARCHAR(100) NOT NULL,
     [estado_id] INT NOT NULL,
     [esVisible] BIT NOT NULL CONSTRAINT [DF_ACTIVO_esVisible] DEFAULT (1),
     [observacion] NVARCHAR(MAX) NULL,
     [direccion_fotos_referencia] VARCHAR(MAX) NULL,
-    [url_foto] NVARCHAR(MAX) NULL,
-    [tecnico_id] INT NULL,
-    [proyecto_id] INT NULL,
+    [tecnico_id] INT NOT NULL,
     [fecha_compra] DATE NULL,
     [valor_compra] DECIMAL(18,2) NULL,
     [vida_util_meses] INT NULL,
     [garantia_fin] DATE NULL,
-    [nombre_equipo] VARCHAR(150) NULL,
     [created_at] DATETIME2 NOT NULL CONSTRAINT [DF_ACTIVO_created_at] DEFAULT (SYSUTCDATETIME()),
     [created_by] INT NULL,
     [updated_at] DATETIME2 NULL,
@@ -524,12 +538,13 @@ GO
 -- Entrega de activos a un empleado, con snapshot de RRHH.
 CREATE TABLE [dbo].[ASIGNACION] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ASIGNACION] PRIMARY KEY,
-    [codigo] VARCHAR(30) NOT NULL,
+    [codigo] VARCHAR(30) NOT NULL, -- eliminar
     [fecha_asignacion] DATETIME2 NOT NULL CONSTRAINT [DF_ASIGNACION_fecha_asignacion] DEFAULT (SYSUTCDATETIME()),
     [fecha_aceptacion] DATETIME2 NULL,
     [acta] VARCHAR(150) NULL,
     [empleado_id] INT NOT NULL,
-    [cedula_empleado] VARCHAR(30) NOT NULL,
+    [cedula_empleado] VARCHAR(30) NOT NULL, -- eliminar
+    [tipo_asginacion_id] INT NOT NULL DEFAULT 1, -- nuevo campo, crear tabla 1,'Asignacion';2,'Prestamo';3,'Venta'
     [tecnico_id] INT NULL,
     [estado] VARCHAR(30) NOT NULL CONSTRAINT [DF_ASIGNACION_estado] DEFAULT ('Pendiente'),
     [observacion] VARCHAR(MAX) NULL,
@@ -643,6 +658,8 @@ ALTER TABLE [dbo].[MODELO_ACTIVO] ADD CONSTRAINT [FK_MODELO_ACTIVO_marca_id] FOR
 GO
 ALTER TABLE [dbo].[USUARIO_APP] ADD CONSTRAINT [FK_USUARIO_APP_empleado_ref_id] FOREIGN KEY ([empleado_ref_id]) REFERENCES [dbo].[EMPLEADO_REF]([id]);
 GO
+ALTER TABLE [dbo].[AREAS_SEDE] ADD CONSTRAINT [FK_AREAS_SEDE_sede_ref_id] FOREIGN KEY ([sede_ref_id]) REFERENCES [dbo].[SEDES_REF]([id]);
+GO
 ALTER TABLE [dbo].[PUESTOS_TRABAJO] ADD CONSTRAINT [FK_PUESTOS_TRABAJO_area_sede_id] FOREIGN KEY ([area_sede_id]) REFERENCES [dbo].[AREAS_SEDE]([id]);
 GO
 ALTER TABLE [dbo].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_tipo_id] FOREIGN KEY ([tipo_id]) REFERENCES [dbo].[TIPO_ACTIVO]([id]);
@@ -749,6 +766,8 @@ CREATE INDEX [IX_EMPLEADO_REF_activo] ON [dbo].[EMPLEADO_REF] ([activo]);
 GO
 ALTER TABLE [dbo].[USUARIO_APP] ADD CONSTRAINT [UQ_USUARIO_APP_usuario] UNIQUE ([usuario]);
 GO
+ALTER TABLE [dbo].[SEDES_REF] ADD CONSTRAINT [UQ_SEDES_REF_nombre] UNIQUE ([nombre]);
+GO
 ALTER TABLE [dbo].[AREAS_SEDE] ADD CONSTRAINT [UQ_AREAS_SEDE_area_se] UNIQUE ([area_se]);
 GO
 ALTER TABLE [dbo].[PUESTOS_TRABAJO] ADD CONSTRAINT [UQ_PUESTOS_TRABAJO_1] UNIQUE ([puesto], [area_sede_id]);
@@ -814,6 +833,8 @@ GO
     ÍNDICES DE APOYO A CLAVES FORÁNEAS
    --------------------------------------------------------------------- */
 CREATE INDEX [IX_USUARIO_APP_empleado_ref_id] ON [dbo].[USUARIO_APP] ([empleado_ref_id]);
+GO
+CREATE INDEX [IX_AREAS_SEDE_sede_ref_id] ON [dbo].[AREAS_SEDE] ([sede_ref_id]);
 GO
 CREATE INDEX [IX_PUESTOS_TRABAJO_area_sede_id] ON [dbo].[PUESTOS_TRABAJO] ([area_sede_id]);
 GO

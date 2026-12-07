@@ -6,7 +6,7 @@
 -- \COPY (SELECT cargo,descripcion FROM public.cargos) TO 'D:/PROYECTOS/EN_PROCESO/CronogramaMantenimiento/data/cargos.csv' WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8')
 
 -- -- Empleados
--- \COPY (SELECT terceros.id, terceros.documento, SPLIT_PART(terceros.nombres, ' ', 1) AS nombre1, SPLIT_PART(terceros.nombres, ' ', 2) AS nombre2, SPLIT_PART(terceros.apellidos, ' ', 1) AS apellido1, SPLIT_PART(terceros.apellidos, ' ', 2) AS apellido2, cargos.cargo, areas.area FROM terceros INNER JOIN empleados ON terceros.id = empleados.empleado_id INNER JOIN cargos ON empleados.cargo_id = cargos.id INNER JOIN areas ON empleados.area_id = areas.id ORDER BY terceros.id ASC) TO 'D:/PROYECTOS/EN_PROCESO/CronogramaMantenimiento/data/empleados.csv' WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8')
+\COPY (SELECT terceros.id, terceros.documento, SPLIT_PART(terceros.nombres, ' ', 1) AS nombre1, SPLIT_PART(terceros.nombres, ' ', 2) AS nombre2, SPLIT_PART(terceros.apellidos, ' ', 1) AS apellido1, SPLIT_PART(terceros.apellidos, ' ', 2) AS apellido2, cargos.cargo, areas.area FROM terceros INNER JOIN empleados ON terceros.id = empleados.empleado_id INNER JOIN cargos ON empleados.cargo_id = cargos.id INNER JOIN areas ON empleados.area_id = areas.id ORDER BY terceros.id ASC) TO 'D:/PROYECTOS/EN_PROCESO/CronogramaMantenimiento/data/empleados.csv' WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8')
 
 -- -- Proyectos
 -- -- \COPY (SELECT id, proyecto, descripcion FROM public.proyectos ORDER BY id ASC) TO 'D:/PROYECTOS/EN_PROCESO/CronogramaMantenimiento/data/proyectos.csv' WITH (FORMAT CSV, HEADER TRUE, DELIMITER ',', ENCODING 'UTF8')

@@ -17,6 +17,4 @@ dist/
 /.claude
 /.windsurf
 /__pycache__/
-
-
-!/src/database/data/*.csv
+/src/database/data/**/*.csv

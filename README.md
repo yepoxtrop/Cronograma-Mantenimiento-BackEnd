@@ -52,7 +52,7 @@ Notación Chen con **campos dentro de cada entidad**:
 ### Integración con RRHH (sin FK entre bases)
 
 `PERSONA` vive en `RRHH_Core`. En inventario se mantiene una **proyección de solo lectura** `EMPLEADO_REF`
-(`id_persona_externa`, documento, nombre, área, cargo, sede, estado de contrato, `sincronizado_en`).
+(`id_persona_externa`, documento, nombre, área, cargo, sede, `sincronizado_en`).
 `USUARIO_APP` se vincula opcionalmente a `EMPLEADO_REF` para saber quién registra asignaciones y mantenimientos.
 Las columnas `empleado_id`, `tecnico_id`, `tecnico_asignador_id` y `tecnico_responsable_id` guardan el
 **ID externo** y la asignación conserva `cedula_empleado` como snapshot, de modo que el acta no cambie si
@@ -92,7 +92,8 @@ RRHH modifica los datos después.
 | `asignacion` | id PK, codigo, fecha_asignacion, fecha_aceptacion, acta, empleado_id FK EMPLEADO_REF, cedula_empleado (snapshot), tecnico_id FK USUARIO_APP, estado, observacion, +auditoria | Acta/entrega. El área/sede se deriva del puesto de trabajo, no de la asignación. |
 | `direccion_asignacion` | id PK, direccion, asignacion_id FK, +auditoria | Dirección asociada a asignación. |
 | `detalle_asignacion` | id PK, activo_id FK, asignacion_id FK, observacion, +auditoria | N:M Activo-Asignación. |
-| `areas_sede` | id PK, area_se, observacion, +auditoria | Área organizacional. |
+| `sedes_ref` | id PK, nombre UQ, observacion, +auditoria | Sede de referencia; agrupa áreas de sede. |
+| `areas_sede` | id PK, area_se, sede_ref_id FK, observacion, +auditoria | Área organizacional; puede pertenecer a una sede de referencia. |
 | `puestos_trabajo` | id PK, puesto, area_sede_id FK, observacion, +auditoria | Puesto por área. |
 | `detalle_puestos_trabajo` | id PK, puesto_id FK, activo_id FK, observacion, +auditoria | Activos por puesto. |
 | `tipo_mantenimiento` | id PK, tipo_mantenimiento, observacion, +auditoria | Catálogo. |
@@ -104,7 +105,7 @@ RRHH modifica los datos después.
 
 | Tabla | Columnas clave | Notas |
 |---|---|---|
-| `EMPLEADO_REF` | id PK, id_persona_externa, numero_documento, nombre_completo, area, cargo, sede, estado_contrato, activo, sincronizado_en, +auditoria | **Proyección local de RRHH** (solo lectura). No hay FK hacia `RRHH_Core`. |
+| `EMPLEADO_REF` | id PK, id_persona_externa, numero_documento, nombre_completo, area, cargo, sede, activo, sincronizado_en, +auditoria | **Proyección local de RRHH** (solo lectura). No hay FK hacia `RRHH_Core`. |
 | `USUARIO_APP` | id PK, empleado_ref_id FK, usuario UQ, email, rol, activo, +auditoria | Usuario de la aplicación; se vincula al empleado proyectado. |
 | `CAPACIDAD` | id PK, valor NUMERIC, unidad, descripcion, +auditoria | Capacidad continua (RAM, disco, USB). |
 | `velocidad` | id PK, nombre UQ, valor_estandar NUMERIC, unidad VARCHAR(10), categoria CHECK(bus,red,memoria,video,enlace), observacion, +auditoria | Catálogo discreto de estándares. |
@@ -144,6 +145,7 @@ RRHH modifica los datos después.
 | asignacion → direccion_asignacion | 1:N | |
 | puestos_trabajo → detalle_puestos_trabajo | 1:N | Activos por puesto. |
 | areas_sede → puestos_trabajo | 1:N | El área/sede agrupa puestos; no se asigna directamente al acta. |
+| sedes_ref → areas_sede | 1:N | Una sede de referencia agrupa varias áreas de sede. |
 | activo → mantenimiento | 1:N | |
 | mantenimiento → usuario_app (asignador/responsable) | N:0..1 | |
 | mantenimiento → detalle_mantenimiento | 1:N | |

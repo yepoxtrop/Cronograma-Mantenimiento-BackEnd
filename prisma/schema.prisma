@@ -301,7 +301,6 @@ model EMPLEADO_REF {
   area               String?       @db.VarChar(150)
   cargo              String?       @db.VarChar(150)
   sede               String?       @db.VarChar(150)
-  estado_contrato    String?       @db.VarChar(30)
   activo             Boolean
   sincronizado_en    DateTime?
   created_at         DateTime
