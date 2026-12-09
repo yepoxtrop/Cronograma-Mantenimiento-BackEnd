@@ -13,6 +13,7 @@ model ACTIVO {
   modelo_id                  Int?
   serial                     String?                   @unique(map: "UQ_ACTIVO_serial") @db.VarChar(100)
   placa                      String?                   @unique(map: "UQ_ACTIVO_placa") @db.VarChar(100)
+  sede_ref_id                Int?
   estado_id                  Int
   observacion                String?                   @db.VarChar(Max)
   direccion_fotos_referencia String?                   @db.VarChar(Max)
@@ -35,6 +36,7 @@ model ACTIVO {
   MODELO_ACTIVO              MODELO_ACTIVO?            @relation(fields: [modelo_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_modelo_id")
   USUARIO_APP                USUARIO_APP?              @relation(fields: [tecnico_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_tecnico_id")
   TIPO_ACTIVO                TIPO_ACTIVO               @relation(fields: [tipo_id], references: [id], onUpdate: NoAction, map: "FK_ACTIVO_tipo_id")
+  SEDES_REF                  SEDES_REF?                @relation(fields: [sede_ref_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_sede_ref_id")
   COMPOSICION_HW             COMPOSICION_HW[]
   COMPOSICION_SW             COMPOSICION_SW[]
   COMPUTADOR                 COMPUTADOR?
@@ -51,6 +53,7 @@ model ACTIVO {
 
   @@index([estado_id], map: "IX_ACTIVO_estado_id")
   @@index([modelo_id], map: "IX_ACTIVO_modelo_id")
+  @@index([sede_ref_id], map: "IX_ACTIVO_sede_ref_id")
   @@index([tecnico_id], map: "IX_ACTIVO_tecnico_id")
   @@index([tipo_id], map: "IX_ACTIVO_tipo_id")
 }
@@ -58,6 +61,7 @@ model ACTIVO {
 model AREAS_SEDE {
   id              Int               @id(map: "PK_AREAS_SEDE") @default(autoincrement())
   area_se         String            @unique(map: "UQ_AREAS_SEDE_area_se") @db.VarChar(150)
+  sede_ref_id     Int?
   observacion     String?           @db.VarChar(Max)
   created_at      DateTime
   created_by      Int?
@@ -67,7 +71,10 @@ model AREAS_SEDE {
   deleted_by      Int?
   ip_origen       String?           @db.VarChar(45)
   user_agent      String?           @db.VarChar(500)
+  SEDES_REF       SEDES_REF?        @relation(fields: [sede_ref_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_AREAS_SEDE_sede_ref_id")
   PUESTOS_TRABAJO PUESTOS_TRABAJO[]
+
+  @@index([sede_ref_id], map: "IX_AREAS_SEDE_sede_ref_id")
 }
 
 model ASIGNACION {
@@ -498,6 +505,22 @@ model ROUTER {
   ip_origen      String?   @db.VarChar(45)
   user_agent     String?   @db.VarChar(500)
   ACTIVO         ACTIVO    @relation(fields: [activo_id], references: [id], onDelete: Cascade, map: "FK_ROUTER_activo_id")
+}
+
+model SEDES_REF {
+  id          Int          @id(map: "PK_SEDES_REF") @default(autoincrement())
+  nombre      String       @unique(map: "UQ_SEDES_REF_nombre") @db.VarChar(150)
+  observacion String?      @db.VarChar(Max)
+  created_at  DateTime
+  created_by  Int?
+  updated_at  DateTime?
+  updated_by  Int?
+  deleted_at  DateTime?
+  deleted_by  Int?
+  ip_origen   String?      @db.VarChar(45)
+  user_agent  String?      @db.VarChar(500)
+  ACTIVO      ACTIVO[]
+  AREAS_SEDE  AREAS_SEDE[]
 }
 
 model SOFTWARE {

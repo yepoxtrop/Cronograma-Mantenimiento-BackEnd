@@ -71,13 +71,10 @@ with open ('D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\da
             estado=True if row[2]=='ACTIVO' else False,
             sede_id=row[7],
             acta=row[14],
-        )
+        ) 
         
         for detalle in LIST_DETALLE_ASIGNACIONES:
             if row[0] == detalle[2]:
                 nueva_asignacion.detalle_asig.append(detalle)
         
         LIST_ASIGNACIONES.append(nueva_asignacion)
-        
-for asig in LIST_ASIGNACIONES:
-    print(asig)

@@ -1,0 +1,16 @@
+from .functions import *
+
+marcas = format_marca(path='D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\database\\data\\Export\\activos.csv')
+
+modelos = format_modelo(path='D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\database\\data\\Export\\activos.csv', list_marcas=marcas)
+
+estado_activo = format_estado_activo(
+    'D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\database\\data\\Export\\estados_activos.csv'
+)
+
+sedes = format_sede(
+    'D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\database\\data\\Export\\sedes.csv'
+)
+
+for modelo in sedes:
+    print(modelo)

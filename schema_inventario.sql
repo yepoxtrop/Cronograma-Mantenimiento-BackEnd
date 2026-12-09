@@ -545,6 +545,7 @@ CREATE TABLE [dbo].[ASIGNACION] (
     [acta] VARCHAR(150) NULL,
     [empleado_id] INT NOT NULL,
     [cedula_empleado] VARCHAR(30) NOT NULL,
+    [tipo_asginacion_id] INT NOT NULL DEFAULT 1,
     [tecnico_id] INT NULL,
     [estado] VARCHAR(30) NOT NULL CONSTRAINT [DF_ASIGNACION_estado] DEFAULT ('Pendiente'),
     [observacion] VARCHAR(MAX) NULL,

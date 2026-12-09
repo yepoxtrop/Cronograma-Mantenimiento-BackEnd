@@ -18,3 +18,4 @@ dist/
 /.windsurf
 /__pycache__/
 /src/database/data/**/*.csv
+**/__pycache__/

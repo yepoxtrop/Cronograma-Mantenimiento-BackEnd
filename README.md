@@ -88,7 +88,7 @@ RRHH modifica los datos después.
 | `estado_activo` | id PK, estado_activo, observacion, +auditoria | Catálogo. |
 | `marca_activo` | id PK, marca_activo, observacion, +auditoria | Catálogo. |
 | `modelo_activo` | id PK, marca_id FK, modelo_activo, observacion, +auditoria | Depende de marca. |
-| `activo` | id PK, tipo_id FK, modelo_id FK, serial UQ, placa UQ, estado_id FK, observacion, direccion_fotos_referencia, tecnico_id FK USUARIO_APP, proyecto_id (ID externo RRHH), +auditoria | **Supertipo**. Núcleo del inventario. |
+| `activo` | id PK, tipo_id FK, modelo_id FK, serial UQ, placa UQ, sede_ref_id FK SEDES_REF, estado_id FK, observacion, direccion_fotos_referencia, tecnico_id FK USUARIO_APP, proyecto_id (ID externo RRHH), +auditoria | **Supertipo**. Núcleo del inventario. `sede_ref_id` ubica el activo directamente en una sede. |
 | `asignacion` | id PK, codigo, fecha_asignacion, fecha_aceptacion, acta, empleado_id FK EMPLEADO_REF, cedula_empleado (snapshot), tecnico_id FK USUARIO_APP, estado, observacion, +auditoria | Acta/entrega. El área/sede se deriva del puesto de trabajo, no de la asignación. |
 | `direccion_asignacion` | id PK, direccion, asignacion_id FK, +auditoria | Dirección asociada a asignación. |
 | `detalle_asignacion` | id PK, activo_id FK, asignacion_id FK, observacion, +auditoria | N:M Activo-Asignación. |
@@ -146,6 +146,7 @@ RRHH modifica los datos después.
 | puestos_trabajo → detalle_puestos_trabajo | 1:N | Activos por puesto. |
 | areas_sede → puestos_trabajo | 1:N | El área/sede agrupa puestos; no se asigna directamente al acta. |
 | sedes_ref → areas_sede | 1:N | Una sede de referencia agrupa varias áreas de sede. |
+| sedes_ref → activo | 1:N | Ubicación directa del activo en una sede al crearlo. |
 | activo → mantenimiento | 1:N | |
 | mantenimiento → usuario_app (asignador/responsable) | N:0..1 | |
 | mantenimiento → detalle_mantenimiento | 1:N | |

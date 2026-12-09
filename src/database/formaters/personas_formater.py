@@ -101,4 +101,4 @@ with open ('D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\da
         for list_empleados in LIST_DETALLE_EMPLEADOS:
             if list_empleados[-1] == id_empelado_tercero:
                 nueva_persona.list_roles.append(list_empleados)
-        LIST_PERSONAS.append(nueva_persona)
+        LIST_PERSONAS.append(nueva_persona) 

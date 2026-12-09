@@ -19,6 +19,10 @@ Attributes:
 
 import csv;
 import sys
+import datetime
+from decimal import Decimal
+
+
 
 #ruta_estados = sys.argv[1]
 #ruta_marcas = sys.argv[2]
@@ -28,120 +32,10 @@ MARCAS = []
 TIPOS_ACTIVOS = []
 MODELOS = []
 ACTIVOS = []
-LISTA_MARCAS_GENERICAS = [
-    'Generic',
-    'Generico',
-    'Practica',
-    'Iso',
-    'Telefono',
-    'Alfa Next',
-    'Alfa Afanex',
-    'Rohs',
-    'Hub',
-    'Toma',
-    'Wyze',
-    'Liteon',
-    'Earrcock',
-]
-
-LISTA_SIN_MARCA = [
-    '-',
-    '',
-    'Prueba',
-    'S/N',
-    'N/A',
-    'Aa',
-    'Pulpo 8',
-    'Wrieless- N Adapter'
-]
-
-LISTA_SIN_MODELOS = [
-    '',
-    '-',
-    'N/A',
-    'NA',
-    'S/N',
-    'Prueba',
-    '0',
-    '.',
-    'GENERIC',
-    'NO APLICA'
-]
-
-LISTA_MODELOS_HP_A_CORREGIR = [
-    'Hp P2035', 
-    '3Com 24 Puertos', 
-    '3Com 48P', 
-    'Hp Pro 400', 
-    'Hp Pro Mfp M127Fn', 
-    'Hp S1933', 
-    'Hp Compaq Le1711', 
-    'Hp Prodesk', 
-    'Hp M3035Xs', 
-    'Hp M3035Xs', 
-    'Hp Pro 8500 Wireless', 
-    'Hp Laserjet P2035', 
-    'Hp 240 G4'
-]
-
-LISTA_MODELOS_RICOH_A_CORREGIR = [
-    'Ricoh Aficio Mp 201', 
-    'Ricoh 201', 
-    'Ricoh 8000', 
-    'Ricoh 4000', 
-    'Ricoh Mpc401'
-]
-
-def val_model(modelo:str,marca:str):
-    """Normaliza un modelo junto con su marca.
-
-    Convierte ambos valores a formato titulo, reemplaza los modelos vacios,
-    iguales a la marca o identificados como marcas por ``Sin modelo``, y
-    elimina del nombre del modelo los nombres de marca reconocidos. Para la
-    marca ``Pulpo 8``, asigna el modelo ``PoE``.
-
-    :param modelo: Nombre del modelo extraido del inventario.
-    :param marca: Nombre de la marca asociada al modelo.
-    :return: Tupla con la marca y el modelo normalizados.
-    :rtype: tuple[str, str]
-    """
-    modelo = modelo.title().strip()
-    marca = marca.title().strip()
-    # Elimina los puntos del modelo.
-    modelo = modelo.replace('.', '').strip()
-    # Si modelo es igual a la marca
-    if modelo == marca:
-        modelo = 'Sin modelo'
-    # Si el modelo es una marca
-    if modelo in MARCAS:
-        modelo = 'Sin modelo'
-    # Si el modelo es una marca generica o valor de prueba
-    elif modelo in LISTA_SIN_MODELOS:
-        modelo = 'Sin modelo'
-    # Si la marca es pulpo 8
-    elif marca == 'Pulpo 8':
-        modelo = 'PoE'
-    else:
-        # Si el modelo contiene la marca, eliminarla
-        modelo_modificado = modelo.replace(marca, '').strip()
-        # Si al reemplazar la marca, el modelo queda vacío, asignar "Sin modelo"
-        if modelo_modificado == '':
-            modelo = 'Sin modelo'
-        # Si se elimina la marca y hay caracteres restantes, asignar el modelo modificado
-        else:
-            modelo = modelo_modificado
-        for marca_reference in MARCAS:
-            modelo_mod =  modelo.replace(marca_reference, '').strip()
-            modelo = modelo_mod
-    return (marca, modelo)
 
 
-# Estados
-with open('D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\database\\data\\Estados.csv', 'r', encoding='utf-8') as file:
-    reader = csv.reader(file, delimiter=';')
-    next(reader)  # Skip the header row
-    for row in reader:
-        ESTADOS.append(row[1].title().strip())
+
+
     
 # Marcas
 with open('D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\database\\data\\Marcas.csv', 'r', encoding='utf-8') as file:
@@ -222,7 +116,7 @@ with open('D:\\PROYECTOS\\EN_PROCESO\\Cronograma-Mantenimiento-BackEnd\\src\\dat
                 model_name = 'Sin modelo'
             else:
                 model_name = marca_name.replace('Ricoh', '').strip();
-            marca_name = 'Ricoh'.title()
+            marca_name = 'Ricoh'.title() 
             MODELOS.append((marca_name, model_name))
                 
         elif marca_name == 'Lf': # Lg
