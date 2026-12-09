@@ -106,15 +106,13 @@ class Activo():
         descripcion: str|None = None,
         serial: str|None = None,
         placa: str|None = None,
-        sede_ref_id: int|None = None,
         estado_id: int|None = None,
         esVisible: bool = True,
         observacion: str|None = None,
         direccion_fotos_referencia: str|None = None,
-        tecnico_id: int|None = None,
         fecha_compra: datetime.date|None = None,
         valor_compra: Decimal|float|int|None = None,
-        vida_util: int|None = None,
+        vida_util_vencimiento: datetime.date|None = None,
         garantia_fin: datetime.date|None = None,
     ):
         self.id = id
@@ -123,35 +121,31 @@ class Activo():
         self.descripcion = descripcion
         self.serial = serial
         self.placa = placa
-        self.sede_ref_id = sede_ref_id
         self.estado_id = estado_id
         self.esVisible = esVisible
         self.observacion = observacion
         self.direccion_fotos_referencia = direccion_fotos_referencia
-        self.tecnico_id = tecnico_id
         self.fecha_compra = fecha_compra
         self.valor_compra = valor_compra
-        self.vida_util = vida_util
+        self.vida_util_vencimiento = vida_util_vencimiento
         self.garantia_fin = garantia_fin
 
     def __str__(self):
         return (
             f"""Activo
             - id={self.id}
-            - tipo_id={self.tipo_id}
+            - tipo_activo_id={self.tipo_id}
             - modelo_id={self.modelo_id}
             - descripcion={self.descripcion!r}
             - serial={self.serial!r}
             - placa={self.placa!r}
-            - sede_ref_id={self.sede_ref_id}
             - estado_id={self.estado_id}
             - esVisible={self.esVisible}
             - observacion={self.observacion!r}
             - direccion_fotos_referencia={self.direccion_fotos_referencia!r}
-            - tecnico_id={self.tecnico_id}
             - fecha_compra={self.fecha_compra!r}
             - valor_compra={self.valor_compra!r}
-            - vida_util={self.vida_util}
+            - vida_util={self.vida_util_vencimiento}
             - garantia_fin={self.garantia_fin!r}
             """
         )

@@ -304,7 +304,7 @@ CREATE TABLE [dbo].[ACTIVO] (
     [esVisible] BIT NOT NULL CONSTRAINT [DF_ACTIVO_esVisible] DEFAULT (1),
     [observacion] NVARCHAR(MAX) NULL,
     [direccion_fotos_referencia] VARCHAR(MAX) NULL,
-    [tecnico_id] INT NOT NULL,
+    [tecnico_id] INT NOT NULL, -- BORRAR
     [fecha_compra] DATE NULL,
     [valor_compra] DECIMAL(18,2) NULL,
     [vida_util_meses] INT NULL,
