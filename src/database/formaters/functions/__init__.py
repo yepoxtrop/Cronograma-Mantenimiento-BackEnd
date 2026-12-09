@@ -5,6 +5,7 @@ from .formatear_marca import format_marca
 from .formatear_modelo import format_modelo
 from .formatear_sede import format_sede
 from .formatear_asignaciones import format_asignacion
+from .formatear_persona import format_persona
 
 __all__ = (
     "format_estado_activo",
@@ -14,4 +15,5 @@ __all__ = (
     "format_modelo",
     "format_sede",
     "format_asignacion",
+    "format_persona",
 )

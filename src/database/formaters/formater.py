@@ -24,6 +24,3 @@ activos = format_activo(
     list_tipos=tipos_activos,
 )
 
-print(len(modelos))
-for tipo_activo in activos:
-    print(tipo_activo)

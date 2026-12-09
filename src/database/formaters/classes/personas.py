@@ -7,8 +7,8 @@ class Persona:
         documento: str,
         nombres: str,
         apellidos: str,
-        celular: int,
-        telefono: int|None,
+        celular: str|None,
+        telefono: str|None,
         direccion: str,
         foto: str,
         tercero_empleado_id: int|None,
@@ -29,7 +29,7 @@ class Persona:
         self.sede = sede
         self.esta_activo = esta_activo
         self.tercero_empleado_id = tercero_empleado_id
-        self.list_roles:list[list[int, int, int, int, int, int, bool, int]] = []
+        self.list_roles: list[list[str | bool]] = []
         
     def __str__(self):
         return (
