@@ -1,5 +1,6 @@
 node_modules/
 dist/
+**/.venv/
 
 .env
 *.csv
@@ -19,3 +20,4 @@ dist/
 /__pycache__/
 /src/database/data/**/*.csv
 **/__pycache__/
+!**/librerias.txt
