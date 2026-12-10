@@ -37,9 +37,9 @@ def get_dsn(autocommit: bool = False):
 def consulta_base():
     ruta = Path(__file__).resolve()
     nueva = ruta.parent
-    final = Path(nueva) / 'Export'
+    final = Path(nueva) / 'export'
     if not final.exists():
-        os.makedirs(Path(nueva) / 'Export')
+        os.makedirs(Path(nueva) / 'export')
     
     with get_dsn() as conn:
         with conn.cursor() as cur:

@@ -8,7 +8,7 @@ def format_marca(path:str):
     marcas_temp.add('Sin Marca')
     
     with open(path, 'r', encoding='utf-8') as file:
-        reader = csv.reader(file, delimiter=';')
+        reader = csv.reader(file, delimiter=',')
         next(reader)  # Skip the header row
         for row in reader:
             marca_formateada = row[3].title().strip()

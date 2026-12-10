@@ -17,7 +17,7 @@ def format_activo(
     }
 
     with open(path, 'r', encoding='utf-8') as file:
-        reader = csv.reader(file, delimiter=';')
+        reader = csv.reader(file, delimiter=',')
         next(reader)
         for row in reader:
             marca_name, modelo_name = normalizar_modelo_fila(
