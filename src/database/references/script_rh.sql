@@ -785,7 +785,7 @@ GO
 /****** Object:  Table [dbo].[ESTADO]    Script Date: 30/11/2026 12:40:35 p. m. ******/
 SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER ON
+SET QUOTED_IDENTIFIER ON 
 GO
 CREATE TABLE [dbo].[ESTADO](
 	[Id] [int] IDENTITY(1,1) NOT NULL,

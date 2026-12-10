@@ -13,12 +13,11 @@
    ====================================================================== */
 
 /* Crear base de datos */
-IF DB_ID(N'Inventario_Core') IS NULL
+
+IF SCHEMA_ID(N'inventario') IS NULL
 BEGIN
-    CREATE DATABASE [Inventario_Core];
+    EXEC(N'CREATE SCHEMA [inventario]');
 END
-GO
-USE [Inventario_Core];
 GO
 
 -- Configuraciones requeridas por los índices únicos filtrados.
