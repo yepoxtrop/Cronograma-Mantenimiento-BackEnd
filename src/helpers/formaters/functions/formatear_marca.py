@@ -1,17 +1,26 @@
 import csv
 from ..classes import Marca, Activo
 
-def format_marca(path:str):
-    _MARCAS:list[Marca] = []
+def format_marca(path: str) -> list[Marca]:
+    _MARCAS: list[Marca] = []
     marcas_temp: set[str] = set()
     marcas_temp.add('Genérica')
     marcas_temp.add('Sin Marca')
-    
-    with open(path, 'r', encoding='utf-8') as file:
+
+    with open(path, 'r', encoding='utf-8-sig', newline='') as file:
         reader = csv.reader(file, delimiter=',')
-        next(reader)  # Skip the header row
         for row in reader:
+            if not row or len(row) <= 3:
+                continue
+            # El export no trae encabezado; si apareciera uno, se ignora.
+            if row[0].strip().lower() == 'id':
+                continue
+
             marca_formateada = row[3].title().strip()
+            # "Generica" es la variante sin tilde de "Genérica", que ya esta
+            # sembrada al inicio; se ignora para no duplicar la marca.
+            if marca_formateada.casefold() == 'generica':
+                continue
             if marca_formateada in Activo._LISTA_MARCAS_GENERICAS:
                 continue
             elif marca_formateada in Activo._LISTA_SIN_MARCA:

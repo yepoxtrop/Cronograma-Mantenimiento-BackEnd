@@ -6,19 +6,19 @@ def format_modelo(path: str, list_marcas: list[Marca]) -> list[Modelo]:
     _MODELOS: list[Modelo] = []
     modelos_temp: list[tuple[str, str]] = []
 
-    with open(path, 'r', encoding='utf-8') as file:
-        reader = csv.reader(file, delimiter=';')
-        header = next(reader)
-
-        idx_marca, idx_modelo = _columnas_marca_modelo(header)
-
+    # El export de activos no trae encabezado y usa coma como delimitador:
+    # columna 3 = marca, columna 4 = modelo.
+    with open(path, 'r', encoding='utf-8-sig', newline='') as file:
+        reader = csv.reader(file, delimiter=',')
         for row in reader:
-            if not row or len(row) <= max(idx_marca, idx_modelo):
+            if not row or len(row) <= 4:
+                continue
+            if not row[0].strip().isdigit():
                 continue
 
             marca_name, modelo = normalizar_modelo_fila(
-                row[idx_marca],
-                row[idx_modelo],
+                row[3],
+                row[4],
                 list_marcas,
             )
             modelos_temp.append((marca_name, modelo))
@@ -45,24 +45,6 @@ def format_modelo(path: str, list_marcas: list[Marca]) -> list[Modelo]:
     return _MODELOS
 
 
-def _columnas_marca_modelo(header: list[str]) -> tuple[int, int]:
-    """Ubica las columnas de marca y modelo en el encabezado del CSV.
-
-    Acepta tanto el export de activos (``...;marca;modelo;...``) como un CSV
-    de modelos con solo esas dos columnas.
-    """
-    columnas = [columna.title().strip() for columna in header]
-
-    if 'Marca' in columnas and 'Modelo' in columnas:
-        return columnas.index('Marca'), columnas.index('Modelo')
-
-    # CSV de dos columnas (marca;modelo) sin encabezados reconocibles.
-    if len(header) <= 2:
-        return 0, 1
-
-    return 3, 4
-
-
 def normalizar_modelo_fila(
     marca: str,
     modelo: str,
@@ -71,7 +53,8 @@ def normalizar_modelo_fila(
     marca_name = marca.title().strip()
     model_name = modelo.replace(marca_name, '').strip()
 
-    if marca_name in Activo._LISTA_MARCAS_GENERICAS:
+    # "Generica" es la variante sin tilde de la marca genérica del catalogo.
+    if marca_name in Activo._LISTA_MARCAS_GENERICAS or marca_name.casefold() == 'generica':
         return val_model(model_name, 'Genérica', list_marcas)
 
     if marca_name in Activo._LISTA_SIN_MARCA:
