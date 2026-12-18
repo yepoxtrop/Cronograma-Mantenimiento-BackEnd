@@ -5,3 +5,4 @@ from dataclasses import dataclass
 class TipoIdentificacion:
     Id: int | None = None
     Descripcion: str
+    

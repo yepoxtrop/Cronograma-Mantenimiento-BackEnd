@@ -15,5 +15,5 @@ class Persona:
     IdGenero: int
     IdEstadoCivil: int
     IdEstado: int
-    CreadoEn: datetime
+    CreadoEn: datetime = datetime.now()
     ActualizadoEn: datetime | None = None

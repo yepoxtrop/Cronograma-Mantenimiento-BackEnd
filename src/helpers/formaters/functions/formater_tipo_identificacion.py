@@ -2,38 +2,32 @@ import csv
 
 from ..classes.rh_schema import TipoIdentificacion
 
-def format_persona1(path_terceros: str) -> list[TipoIdentificacion]:
-    # CC -> Cedula Ciudadania
-    # CE -> Cedula Extranjeria
-    # TI -> Tarjeta Identidad
-    # NIT
-    # Pasaporte
-    # Particular
-    
-    list_tipo_doc: set[str] = set()
-    list_obj_tipo_doc: list[TipoIdentificacion] = []
-    
+
+def format_tipo_identificacion(path_terceros: str) -> list[TipoIdentificacion]:
+    descripciones_por_codigo = {
+        "CC": "Cedula Ciudadania",
+        "CE": "Cedula Extranjeria",
+        "TI": "Tarjeta Identidad",
+    }
+    descripciones: list[str] = []
+    descripciones_vistas: set[str] = set()
+
     with open(path_terceros, "r", encoding="utf-8-sig", newline="") as file:
         reader = csv.reader(file, delimiter=",")
         for row in reader:
-            if row[1] == 'CC':
-                list_tipo_doc.append('Cedula Ciudadania');
-            elif row[1] == 'CE':
-                list_tipo_doc.append('Cedula Extranjeria');
-            elif row[1] == 'TI':
-                list_tipo_doc.append('Tarjeta Identidad');
-            else:
-                list_tipo_doc.append('Particular'); 
-    
-    if not 'NIT' in list_tipo_doc:
-        list_tipo_doc.append('NIT');
-    
-    if not 'Pasaporte' in list_tipo_doc:
-        list_tipo_doc.append('Pasaporte');
-    
-    cont = 1;
-    for tipo_doc in list_tipo_doc:
-        list_obj_tipo_doc.append(TipoIdentificacion(Id=cont, Descripcion=tipo_doc))
-        cont += 1; 
-    
-    return list_obj_tipo_doc
+            if len(row) < 2:
+                continue
+            descripcion = descripciones_por_codigo.get(row[1].strip(), "Particular")
+            if descripcion not in descripciones_vistas:
+                descripciones.append(descripcion)
+                descripciones_vistas.add(descripcion)
+
+    for descripcion in ("NIT", "Pasaporte"):
+        if descripcion not in descripciones_vistas:
+            descripciones.append(descripcion)
+            descripciones_vistas.add(descripcion)
+
+    return [
+        TipoIdentificacion(Id=cont, Descripcion=descripcion)
+        for cont, descripcion in enumerate(descripciones, start=1)
+    ]

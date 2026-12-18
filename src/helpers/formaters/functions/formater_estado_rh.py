@@ -13,7 +13,15 @@ def format_estado_rh() -> list[Estado]:
         ("CuentaCobro", "Pagada"),
         ("CuentaCobro", "Rechazada"),
     )
-    return [
-        Estado(TipoEstado=tipo_estado, Descripcion=descripcion)
-        for tipo_estado, descripcion in estados
-    ]
+
+    list_estados: list[Estado] = []
+    for cont, (tipo_estado, descripcion) in enumerate(estados, start=1):
+        list_estados.append(
+            Estado(
+                Id=cont,
+                TipoEstado=tipo_estado,
+                Descripcion=descripcion,
+            )
+        )
+
+    return list_estados

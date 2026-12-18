@@ -8,6 +8,13 @@ def format_estado_civil() -> list[EstadoCivil]:
         "Unión Libre",
         "Divorciado(a)",
         "Viudo(a)",
-        "No especificado"
+        "No especificado",
     )
-    return [EstadoCivil(Descripcion=descripcion) for descripcion in descripciones]
+
+    list_estados_civiles: list[EstadoCivil] = []
+    for cont, descripcion in enumerate(descripciones, start=1):
+        list_estados_civiles.append(
+            EstadoCivil(Id=cont, Descripcion=descripcion)
+        )
+
+    return list_estados_civiles
