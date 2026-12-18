@@ -1,5 +1,5 @@
 import csv
-from ..classes import Marca, Activo
+from ..classes.inventario_schema import Marca, Activo
 
 def format_marca(path: str) -> list[Marca]:
     _MARCAS: list[Marca] = []

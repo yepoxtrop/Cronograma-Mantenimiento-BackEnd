@@ -1,6 +1,6 @@
 import csv
 
-from ..classes import Sede
+from ..classes.inventario_schema import Sede
 
 
 def format_sede(path: str) -> list[Sede]:

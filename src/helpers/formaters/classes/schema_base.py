@@ -12,3 +12,11 @@ class SchemaBase:
 
     def _registrar(self) -> None:
         type(self).lista_objetos.append(self)
+
+    def __str__(self) -> str:
+        attributes = "\n".join(
+            f"  - {name}={value!r}" for name, value in vars(self).items()
+        )
+        if not attributes:
+            return type(self).__name__
+        return f"{type(self).__name__}\n{attributes}"

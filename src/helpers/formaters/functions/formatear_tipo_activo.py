@@ -1,6 +1,6 @@
 import csv
 
-from ..classes import TipoActivo
+from ..classes.inventario_schema import TipoActivo
 
 
 def format_tipo_activo(path: str) -> list[TipoActivo]:

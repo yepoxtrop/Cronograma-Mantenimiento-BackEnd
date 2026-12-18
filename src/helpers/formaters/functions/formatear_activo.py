@@ -1,6 +1,6 @@
 import csv
 
-from ..classes import Activo, Marca, Modelo, EstadoActivo, TipoActivo
+from ..classes.inventario_schema import Activo, Marca, Modelo, EstadoActivo, TipoActivo
 from .formatear_modelo import normalizar_modelo_fila
 
 

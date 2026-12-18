@@ -1,6 +1,6 @@
 import csv
 
-from ..classes import EstadoActivo
+from ..classes.inventario_schema import EstadoActivo
 
 
 def format_estado_activo(path: str) -> list[EstadoActivo]:

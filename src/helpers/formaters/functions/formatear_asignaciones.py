@@ -2,7 +2,7 @@ import csv
 import datetime
 import warnings
 
-from ..classes import Asignacion
+from ..classes.inventario_schema import Asignacion
 
 
 def _parse_datetime(

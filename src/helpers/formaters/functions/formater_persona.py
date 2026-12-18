@@ -45,9 +45,11 @@ def formater_persona(
                         "CE": "Cedula Extranjeria",
                         "TI": "Tarjeta Identidad",
                     }
-                if descripciones_por_codigo[row[1]] == documento.Descripcion:
+                if row[1] in descripciones_por_codigo:
+                    if descripciones_por_codigo[row[1]] == documento.Descripcion:
+                        id_documento = documento.Id
+                elif row[1] == documento.Descripcion:
                     id_documento = documento.Id
-            
             
             nombres = row[3].split(' ')
             apellidos = row[4].split(' ')
@@ -65,15 +67,14 @@ def formater_persona(
                     id_estado_civil = estado_civil.Id
             
             
-            
             list_personas.append(Persona(
                 Id=int(row[0]),
                 IdTipoDocumento=int(id_documento),
                 NumeroDocumento=row[2],
                 PrimerNombre=nombres[0],
-                SegundoNombre=None if not nombres[1] else nombres[1],
+                SegundoNombre='' if len(nombres)==1 else nombres[1],
                 PrimerApellido=apellidos[0],
-                SegundoApellido=None if not apellidos[1] else apellidos[1],
+                SegundoApellido='' if len(apellidos)==1 else apellidos[1],
                 FechaNacimiento=val_fecha(row[18]),
                 IdGenero=int(id_genero),
                 IdEstadoCivil=int(id_estado_civil),
@@ -83,18 +84,22 @@ def formater_persona(
 
 
 def val_fecha(fecha:str):
-    ano = None
-    mes = None
-    dia = None
-    if '-' in fecha:
-        fech = fecha.split('-')
-        ano = int(fech[0])
-        mes = int(fech[1])
-        dia = int(fech[2])
+    if not (fecha == None) and not (fecha == ''):
+        ano = None
+        mes = None
+        dia = None
+        if '-' in fecha:
+            fech = fecha.split('-')
+            ano = int(fech[0])
+            mes = int(fech[1])
+            dia = int(fech[2])
+        else:
+            fech = fecha.split('/')
+            print(fech)
+            ano = int(fech[2])
+            mes = int(fech[1])
+            dia = int(fech[0])
+
+        return datetime(ano,mes, dia)
     else:
-        fech = fecha.split('-')
-        ano = int(fech[2])
-        mes = int(fech[1])
-        dia = int(fech[0])
-    
-    return datetime(ano,mes, dia)
+        return None
