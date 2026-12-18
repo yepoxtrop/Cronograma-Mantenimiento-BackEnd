@@ -1,8 +1,15 @@
-from dataclasses import dataclass
+from ..schema_base import SchemaBase
 
 
-@dataclass(kw_only=True)
-class Ciudad:
-    Id: int | None = None
-    NombreCiudad: str
-    IdDepartamento: int
+class Ciudad(SchemaBase):
+    def __init__(
+        self,
+        *,
+        Id: int | None = None,
+        NombreCiudad: str,
+        IdDepartamento: int,
+    ) -> None:
+        self.Id = Id
+        self.NombreCiudad = NombreCiudad
+        self.IdDepartamento = IdDepartamento
+        self._registrar()

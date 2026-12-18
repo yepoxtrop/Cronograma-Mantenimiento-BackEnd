@@ -1,14 +1,26 @@
-from dataclasses import dataclass
 from datetime import datetime
+from ..schema_base import SchemaBase
 
 
-@dataclass(kw_only=True)
-class CuentaCobroEstadoHistorico:
-    Id: int | None = None
-    IdCuentaCobro: int
-    IdEstado: int
-    FechaCambio: datetime
-    IdPersonaResponsable: int | None = None
-    Observacion: str | None = None
-    IP: str | None = None
-    CreadoEn: datetime
+class CuentaCobroEstadoHistorico(SchemaBase):
+    def __init__(
+        self,
+        *,
+        Id: int | None = None,
+        IdCuentaCobro: int,
+        IdEstado: int,
+        FechaCambio: datetime,
+        IdPersonaResponsable: int | None = None,
+        Observacion: str | None = None,
+        IP: str | None = None,
+        CreadoEn: datetime,
+    ) -> None:
+        self.Id = Id
+        self.IdCuentaCobro = IdCuentaCobro
+        self.IdEstado = IdEstado
+        self.FechaCambio = FechaCambio
+        self.IdPersonaResponsable = IdPersonaResponsable
+        self.Observacion = Observacion
+        self.IP = IP
+        self.CreadoEn = CreadoEn
+        self._registrar()

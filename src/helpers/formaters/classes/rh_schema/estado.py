@@ -1,8 +1,15 @@
-from dataclasses import dataclass
+from ..schema_base import SchemaBase
 
 
-@dataclass(kw_only=True)
-class Estado:
-    Id: int | None = None
-    TipoEstado: str
-    Descripcion: str
+class Estado(SchemaBase):
+    def __init__(
+        self,
+        *,
+        Id: int | None = None,
+        TipoEstado: str,
+        Descripcion: str,
+    ) -> None:
+        self.Id = Id
+        self.TipoEstado = TipoEstado
+        self.Descripcion = Descripcion
+        self._registrar()
