@@ -48,7 +48,7 @@ def consulta_base():
             
             for tabla in tablas:
                 tem_path_file = Path(final)/tabla[1]
-                cur.execute(F"SELECT *FROM {tabla[1]}")
+                cur.execute(F"SELECT *FROM {tabla[1]} order by id asc")
                 filas = cur.fetchall()
                 with open(f'{tem_path_file}.csv', mode="w", newline="", encoding='utf-8') as doc_export:
                     writer = csv.writer(doc_export)
