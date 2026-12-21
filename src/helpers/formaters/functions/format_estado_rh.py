@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from ..classes.rh_schema import Estado
 
 
@@ -24,4 +26,10 @@ def format_estado_rh() -> list[Estado]:
             )
         )
 
+    path = Path(__file__).resolve()
+    path_nuevo = path.parent.parent / "changes" / "Estado.csv"
+    Estado.write_content(
+        path=path_nuevo,
+        lista_objetos=list_estados,
+    )
     return list_estados

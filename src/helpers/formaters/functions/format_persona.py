@@ -1,9 +1,9 @@
 import csv;
 from datetime import date, datetime
 from ..classes.rh_schema import Persona, Genero, TipoIdentificacion, Estado, EstadoCivil;
+from pathlib import Path
 
-
-def formater_persona(
+def format_persona(
     path_terceros: str, 
     path_terceros_empleados:str,
     path_empleados:str,
@@ -80,6 +80,17 @@ def formater_persona(
                 IdEstadoCivil=int(id_estado_civil),
                 IdEstado=2 if estado_empleado == None else int(estado_empleado)
             ))
+    
+    for person in list_personas:
+        for subperson in list_personas:
+            if (person.NumeroDocumento == subperson.NumeroDocumento) and (person.Id != subperson.Id):
+                indice  = list_personas.index(subperson)
+                list_personas.pop(indice)
+    
+    path = Path(__file__).resolve()
+    path_nuevo = path.parent.parent/'changes'/'Persona.csv'
+    Persona.write_content(path=path_nuevo, lista_objetos=list_personas)
+
     return list_personas
 
 

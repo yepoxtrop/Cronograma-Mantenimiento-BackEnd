@@ -27,4 +27,3 @@ class LogAplicacion(SchemaBase):
         self.UsuarioExterno = UsuarioExterno
         self.IP = IP
         self.FechaLog = FechaLog
-        self._registrar()

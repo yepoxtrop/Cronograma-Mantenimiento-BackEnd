@@ -25,4 +25,3 @@ class ContratoArchivo(SchemaBase):
         self.FechaCarga = FechaCarga
         self.IdPersonaResponsable = IdPersonaResponsable
         self.IdEstado = IdEstado
-        self._registrar()

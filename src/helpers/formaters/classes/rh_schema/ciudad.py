@@ -12,4 +12,3 @@ class Ciudad(SchemaBase):
         self.Id = Id
         self.NombreCiudad = NombreCiudad
         self.IdDepartamento = IdDepartamento
-        self._registrar()

@@ -17,7 +17,6 @@ model ACTIVO {
   estado_id                  Int
   observacion                String?                   @db.VarChar(Max)
   direccion_fotos_referencia String?                   @db.VarChar(Max)
-  tecnico_id                 Int?
   proyecto_id                Int?
   fecha_compra               DateTime?                 @db.Date
   valor_compra               Decimal?                  @db.Decimal(18, 2)
@@ -34,7 +33,6 @@ model ACTIVO {
   user_agent                 String?                   @db.VarChar(500)
   ESTADO_ACTIVO              ESTADO_ACTIVO             @relation(fields: [estado_id], references: [id], onUpdate: NoAction, map: "FK_ACTIVO_estado_id")
   MODELO_ACTIVO              MODELO_ACTIVO?            @relation(fields: [modelo_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_modelo_id")
-  USUARIO_APP                USUARIO_APP?              @relation(fields: [tecnico_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_tecnico_id")
   TIPO_ACTIVO                TIPO_ACTIVO               @relation(fields: [tipo_id], references: [id], onUpdate: NoAction, map: "FK_ACTIVO_tipo_id")
   SEDES_REF                  SEDES_REF?                @relation(fields: [sede_ref_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ACTIVO_sede_ref_id")
   COMPOSICION_HW             COMPOSICION_HW[]
@@ -54,7 +52,6 @@ model ACTIVO {
   @@index([estado_id], map: "IX_ACTIVO_estado_id")
   @@index([modelo_id], map: "IX_ACTIVO_modelo_id")
   @@index([sede_ref_id], map: "IX_ACTIVO_sede_ref_id")
-  @@index([tecnico_id], map: "IX_ACTIVO_tecnico_id")
   @@index([tipo_id], map: "IX_ACTIVO_tipo_id")
 }
 
@@ -672,7 +669,6 @@ model USUARIO_APP {
   deleted_by                                                      Int?
   ip_origen                                                       String?         @db.VarChar(45)
   user_agent                                                      String?         @db.VarChar(500)
-  ACTIVO                                                          ACTIVO[]
   ASIGNACION                                                      ASIGNACION[]
   MANTENIMIENTO_MANTENIMIENTO_tecnico_asignador_idToUSUARIO_APP   MANTENIMIENTO[] @relation("MANTENIMIENTO_tecnico_asignador_idToUSUARIO_APP")
   MANTENIMIENTO_MANTENIMIENTO_tecnico_responsable_idToUSUARIO_APP MANTENIMIENTO[] @relation("MANTENIMIENTO_tecnico_responsable_idToUSUARIO_APP")

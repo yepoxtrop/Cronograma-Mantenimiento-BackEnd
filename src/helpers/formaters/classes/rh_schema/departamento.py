@@ -12,4 +12,3 @@ class Departamento(SchemaBase):
         self.Id = Id
         self.NombreDepartamento = NombreDepartamento
         self.IdPais = IdPais
-        self._registrar()

@@ -21,4 +21,3 @@ class AuditoriaDetalle(SchemaBase):
         self.ValorNuevo = ValorNuevo
         self.TipoDato = TipoDato
         self.CreadoEn = CreadoEn
-        self._registrar()

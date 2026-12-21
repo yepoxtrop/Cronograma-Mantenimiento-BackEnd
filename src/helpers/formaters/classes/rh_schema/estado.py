@@ -12,4 +12,3 @@ class Estado(SchemaBase):
         self.Id = Id
         self.TipoEstado = TipoEstado
         self.Descripcion = Descripcion
-        self._registrar()

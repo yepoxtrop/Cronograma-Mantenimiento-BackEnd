@@ -28,4 +28,3 @@ class Arl(SchemaBase):
         self.PorcentajeRiesgo = PorcentajeRiesgo
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

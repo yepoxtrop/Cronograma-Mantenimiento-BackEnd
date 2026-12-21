@@ -25,4 +25,3 @@ class ContratoEstadoHistorico(SchemaBase):
         self.OrigenCambio = OrigenCambio
         self.IP = IP
         self.CreadoEn = CreadoEn
-        self._registrar()

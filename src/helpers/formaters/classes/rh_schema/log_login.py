@@ -25,4 +25,3 @@ class LogLogin(SchemaBase):
         self.IP = IP
         self.UserAgent = UserAgent
         self.Mensaje = Mensaje
-        self._registrar()

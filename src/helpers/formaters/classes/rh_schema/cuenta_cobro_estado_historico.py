@@ -23,4 +23,3 @@ class CuentaCobroEstadoHistorico(SchemaBase):
         self.Observacion = Observacion
         self.IP = IP
         self.CreadoEn = CreadoEn
-        self._registrar()

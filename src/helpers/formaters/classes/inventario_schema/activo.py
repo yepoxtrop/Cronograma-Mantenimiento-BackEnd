@@ -4,6 +4,102 @@ from ..schema_base import SchemaBase
 
 
 class Activo(SchemaBase):
+    
+    _LISTA_MARCAS_GENERICAS = [
+        'Generic',
+        'Generico',
+        'Practica',
+        'Iso',
+        'Telefono',
+        'Alfa Next',
+        'Alfa Afanex',
+        'Rohs',
+        'Hub',
+        'Toma',
+        'Wyze',
+        'Liteon',
+        'Earrcock',
+    ]
+
+    _LISTA_SIN_MARCA = [
+        '-',
+        '',
+        'Prueba',
+        'S/N',
+        'N/A',
+        'Aa',
+        'Pulpo 8',
+        'Wrieless- N Adapter'
+    ]
+
+    _NORMALIZACION_MARCAS = {
+        'Grandstreem': 'Grandstream'.title(),
+        'Fortigate': 'Fortinet'.title(),
+        'Sat': 'SAT PCS'.title(),
+        'Safety Mark': 'Delta Electronics'.title(),
+        'Qcom24 Puertos': 'Delta Electronics'.title(),
+        'Trednet 48 \u00c2\u00a8Puertos': 'Trednet'.title(),
+        'Trednet 48 \u00a8Puertos': 'Trednet'.title(),
+        'Alcatel Lucent 48P': 'Trednet'.title(),
+        'Alcatel Lucent 24P': 'Trednet'.title(),
+        'Epson Stylus Office Tx300F': 'Epson'.title(),
+        'Tudson 2Tb': 'Tudson'.title(),
+        'Lf': 'Lg'.title(),
+        'Jawan Tech': 'Jawan'.title(),
+        'Logitec': 'Logitech'.title(),
+        'Tp-Link 24 Puertos': 'TP-Link'.title(),
+        'Tplink': 'TP-Link'.title(),
+        'Tp-Link 16 Puertos': 'TP-Link'.title(),
+        'D-Link 16 Puertos': 'D-Link'.title(),
+        'Tp-Link 48 Puertos': 'TP-Link'.title(),
+        'D-Link24 Puertos': 'D-Link'.title(),
+    }
+    
+    _LISTA_FALLOS_DELL =  ['Dell Inc.', 'Del' , 'Delll']
+    
+    _LISTA_FALLOS_LENOVO = ['Lenvo', 'Lenov', 'Thinkpad']
+    
+    _LIST_FALLOS_TP_LINK = ['Tplink', 'Tp-Link 16 Puertos' , 'Tp-Link 24 Puertos', 'Tp-Link 48 Puertos']
+    
+    _LIST_FALLOS_D_LINK = ['D-Link24 Puertos', 'D-Link 16 Puertos']
+    
+    _LISTA_SIN_MODELOS = [
+        '',
+        '-',
+        'N/A',
+        'NA',
+        'S/N',
+        'Prueba',
+        '0',
+        '.',
+        'GENERIC',
+        'NO APLICA'
+    ]
+
+    _LISTA_MODELOS_HP_A_CORREGIR = [
+        'Hp P2035', 
+        '3Com 24 Puertos', 
+        '3Com 48P', 
+        'Hp Pro 400', 
+        'Hp Pro Mfp M127Fn', 
+        'Hp S1933', 
+        'Hp Compaq Le1711', 
+        'Hp Prodesk', 
+        'Hp M3035Xs', 
+        'Hp M3035Xs', 
+        'Hp Pro 8500 Wireless', 
+        'Hp Laserjet P2035', 
+        'Hp 240 G4'
+    ]
+
+    _LISTA_MODELOS_RICOH_A_CORREGIR = [
+        'Ricoh Aficio Mp 201', 
+        'Ricoh 201', 
+        'Ricoh 8000', 
+        'Ricoh 4000', 
+        'Ricoh Mpc401'
+    ]
+    
     def __init__(
         self,
         *,
@@ -18,7 +114,6 @@ class Activo(SchemaBase):
         esVisible: bool,
         observacion: str | None = None,
         direccion_fotos_referencia: str | None = None,
-        tecnico_id: int,
         fecha_compra: date | None = None,
         valor_compra: Decimal | None = None,
         vida_util_meses: int | None = None,
@@ -43,7 +138,6 @@ class Activo(SchemaBase):
         self.esVisible = esVisible
         self.observacion = observacion
         self.direccion_fotos_referencia = direccion_fotos_referencia
-        self.tecnico_id = tecnico_id
         self.fecha_compra = fecha_compra
         self.valor_compra = valor_compra
         self.vida_util_meses = vida_util_meses
@@ -56,4 +150,3 @@ class Activo(SchemaBase):
         self.deleted_by = deleted_by
         self.ip_origen = ip_origen
         self.user_agent = user_agent
-        self._registrar()

@@ -25,4 +25,3 @@ class Empresa(SchemaBase):
         self.PeriodoPago = PeriodoPago
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

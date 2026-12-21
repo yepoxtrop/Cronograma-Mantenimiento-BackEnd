@@ -29,4 +29,3 @@ class SedesRef(SchemaBase):
         self.deleted_by = deleted_by
         self.ip_origen = ip_origen
         self.user_agent = user_agent
-        self._registrar()

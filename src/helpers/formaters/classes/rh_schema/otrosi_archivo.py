@@ -25,4 +25,3 @@ class OtrosiArchivo(SchemaBase):
         self.IdPersonaResponsable = IdPersonaResponsable
         self.IdEstado = IdEstado
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

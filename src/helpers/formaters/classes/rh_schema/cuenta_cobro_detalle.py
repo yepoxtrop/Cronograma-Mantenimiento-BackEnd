@@ -26,4 +26,3 @@ class CuentaCobroDetalle(SchemaBase):
         self.Observacion = Observacion
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

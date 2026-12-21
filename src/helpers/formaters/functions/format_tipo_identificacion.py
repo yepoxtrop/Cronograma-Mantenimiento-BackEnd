@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 
 from ..classes.rh_schema import TipoIdentificacion
 
@@ -27,7 +28,14 @@ def format_tipo_identificacion(path_terceros: str) -> list[TipoIdentificacion]:
             descripciones.append(descripcion)
             descripciones_vistas.add(descripcion)
 
-    return [
+    list_tipo_identificacion = [
         TipoIdentificacion(Id=cont, Descripcion=descripcion)
         for cont, descripcion in enumerate(descripciones, start=1)
     ]
+    path = Path(__file__).resolve()
+    path_nuevo = path.parent.parent / "changes" / "TipoIdentificacion.csv"
+    TipoIdentificacion.write_content(
+        path=path_nuevo,
+        lista_objetos=list_tipo_identificacion,
+    )
+    return list_tipo_identificacion

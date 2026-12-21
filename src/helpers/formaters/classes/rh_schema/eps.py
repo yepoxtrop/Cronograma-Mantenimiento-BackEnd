@@ -25,4 +25,3 @@ class Eps(SchemaBase):
         self.Contacto = Contacto
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

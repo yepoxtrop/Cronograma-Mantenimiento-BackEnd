@@ -10,4 +10,3 @@ class TipoIdentificacion(SchemaBase):
     ) -> None:
         self.Id = Id
         self.Descripcion = Descripcion
-        self._registrar()

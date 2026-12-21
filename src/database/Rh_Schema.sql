@@ -7,10 +7,14 @@
 
    - Crea el esquema [gestion_humana] dentro de [Inventario_Core].
    - Recrea las 60 tablas de RRHH_Core conservando tablas, columnas y tipos
-     del dump de referencia (nomenclatura PascalCase y auditoría CreadoEn/
-     ActualizadoEn).
-   - RRHH_Core es una base externa: NO se modifica y no hay FK entre bases.
-     Inventario_Core proyecta los datos en EMPLEADO_REF / SEDES_REF.
+     del dump de referencia, con campos de auditoría estandarizados en español:
+     CreadoEn, CreadoPor, ActualizadoEn, ActualizadoPor, EliminadoEn,
+     EliminadoPor, IpOrigen y AgenteUsuario.
+   - Una sola base [Inventario_Core] con dos esquemas: [gestion_humana] e
+     [inventario]. No hay tablas de proyección (EMPLEADO_REF / SEDES_REF).
+   - Ejecutar este archivo antes que Inventario_Schema.sql: la única relación
+     entre esquemas es [inventario].[ASIGNACION].[empleado_id] ->
+     [gestion_humana].[PERSONA].[Id].
    - Ejecutar sobre una base NUEVA (CREATE TABLE sin IF NOT EXISTS).
    - Los INSERT de catálogos no forman parte de este archivo.
    ====================================================================== */
@@ -50,8 +54,14 @@ CREATE TABLE [gestion_humana].[AREA] (
     [NombreArea] VARCHAR(100) NOT NULL,
     [Descripcion] VARCHAR(255) NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_AREA_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -64,8 +74,14 @@ CREATE TABLE [gestion_humana].[AREA_SUPERVISOR] (
     [FechaInicio] DATE NOT NULL,
     [FechaFin] DATE NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_AREA_SUPERVISOR_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -79,8 +95,14 @@ CREATE TABLE [gestion_humana].[ARL] (
     [Correo] VARCHAR(100) NULL,
     [Contacto] VARCHAR(100) NULL,
     [PorcentajeRiesgo] DECIMAL(5, 2) NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_ARL_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -92,7 +114,14 @@ CREATE TABLE [gestion_humana].[AUDITORIA_DETALLE] (
     [ValorAnterior] VARCHAR(MAX) NULL,
     [ValorNuevo] VARCHAR(MAX) NULL,
     [TipoDato] VARCHAR(50) NULL,
-    [CreadoEn] DATETIME NOT NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_AUDITORIA_DETALLE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -105,10 +134,16 @@ CREATE TABLE [gestion_humana].[AUDITORIA_EVENTO] (
     [TipoAccion] VARCHAR(20) NOT NULL,
     [IdPersonaResponsable] INT NULL,
     [UsuarioExterno] VARCHAR(150) NULL,
-    [IP] VARCHAR(45) NULL,
-    [UserAgent] VARCHAR(500) NULL,
     [FechaEvento] DATETIME NOT NULL,
-    [Observacion] VARCHAR(255) NULL
+    [Observacion] VARCHAR(255) NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_AUDITORIA_EVENTO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -121,8 +156,14 @@ CREATE TABLE [gestion_humana].[BANCO] (
     [Telefono2] VARCHAR(20) NULL,
     [Correo] VARCHAR(100) NULL,
     [Contacto] VARCHAR(100) NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_BANCO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -135,8 +176,14 @@ CREATE TABLE [gestion_humana].[CARGO] (
     [TieneHorasExtras] BIT NOT NULL,
     [IdHorario] INT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CARGO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -144,7 +191,15 @@ GO
 CREATE TABLE [gestion_humana].[CIUDAD] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CIUDAD] PRIMARY KEY,
     [NombreCiudad] VARCHAR(100) NOT NULL,
-    [IdDepartamento] INT NOT NULL
+    [IdDepartamento] INT NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CIUDAD_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -162,8 +217,14 @@ CREATE TABLE [gestion_humana].[CONTRATO] (
     [FechaFirma] DATE NULL,
     [Observacion] VARCHAR(255) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -177,7 +238,15 @@ CREATE TABLE [gestion_humana].[CONTRATO_ARCHIVO] (
     [VersionArchivo] INT NOT NULL,
     [FechaCarga] DATETIME NOT NULL,
     [IdPersonaResponsable] INT NULL,
-    [IdEstado] INT NOT NULL
+    [IdEstado] INT NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_ARCHIVO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -190,8 +259,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_ARL_HISTORICO] (
     [FechaFin] DATE NULL,
     [EsActual] BIT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_ARL_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -207,8 +282,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_BANCO_HISTORICO] (
     [FechaFin] DATE NULL,
     [EsActual] BIT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_BANCO_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -221,8 +302,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_CARGO_HISTORICO] (
     [FechaFin] DATE NULL,
     [EsActual] BIT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_CARGO_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -235,8 +322,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_EPS_HISTORICO] (
     [FechaFin] DATE NULL,
     [EsActual] BIT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_EPS_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -249,8 +342,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_ESTADO_HISTORICO] (
     [IdPersonaResponsable] INT NULL,
     [Observacion] VARCHAR(255) NULL,
     [OrigenCambio] VARCHAR(50) NULL,
-    [IP] VARCHAR(45) NULL,
-    [CreadoEn] DATETIME NOT NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_ESTADO_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -263,8 +362,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_FONDO_CESANTIA_HISTORICO] (
     [FechaFin] DATE NULL,
     [EsActual] BIT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_FONDO_CESANTIA_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -277,8 +382,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_FONDO_PENSION_HISTORICO] (
     [FechaFin] DATE NULL,
     [EsActual] BIT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_FONDO_PENSION_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -294,8 +405,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_NOVEDAD] (
     [Observacion] VARCHAR(255) NULL,
     [IdEstado] INT NOT NULL,
     [IdPersonaResponsable] INT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_NOVEDAD_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -309,7 +426,15 @@ CREATE TABLE [gestion_humana].[CONTRATO_NOVEDAD_ARCHIVO] (
     [VersionArchivo] INT NOT NULL,
     [FechaCarga] DATETIME NOT NULL,
     [IdPersonaResponsable] INT NULL,
-    [IdEstado] INT NOT NULL
+    [IdEstado] INT NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_NOVEDAD_ARCHIVO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -326,8 +451,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_OTROSI] (
     [ValorAnterior] DECIMAL(18, 2) NULL,
     [NuevoValor] DECIMAL(18, 2) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_OTROSI_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -341,8 +472,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_PLANTILLA] (
     [NombrePlantilla] VARCHAR(100) NOT NULL,
     [DescripcionGeneral] VARCHAR(255) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_PLANTILLA_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -358,8 +495,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_PLANTILLA_VERSION] (
     [ActivaDesde] DATE NOT NULL,
     [ActivaHasta] DATE NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_PLANTILLA_VERSION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -372,8 +515,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_SEDE] (
     [FechaFin] DATE NULL,
     [EsActual] BIT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_SEDE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -386,8 +535,14 @@ CREATE TABLE [gestion_humana].[CONTRATO_SUPERVISOR] (
     [FechaInicio] DATE NOT NULL,
     [FechaFin] DATE NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CONTRATO_SUPERVISOR_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -408,8 +563,14 @@ CREATE TABLE [gestion_humana].[CUENTA_COBRO] (
     [ValorNeto] DECIMAL(18, 2) NOT NULL,
     [Observacion] VARCHAR(255) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CUENTA_COBRO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -422,8 +583,14 @@ CREATE TABLE [gestion_humana].[CUENTA_COBRO_ARCHIVO] (
     [TipoArchivo] VARCHAR(50) NULL,
     [FechaCarga] DATETIME NOT NULL,
     [IdPersonaResponsable] INT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CUENTA_COBRO_ARCHIVO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -436,8 +603,14 @@ CREATE TABLE [gestion_humana].[CUENTA_COBRO_DETALLE] (
     [ValorUnitario] DECIMAL(18, 2) NOT NULL,
     [ValorTotal] DECIMAL(18, 2) NOT NULL,
     [Observacion] VARCHAR(255) NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CUENTA_COBRO_DETALLE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -449,8 +622,14 @@ CREATE TABLE [gestion_humana].[CUENTA_COBRO_ESTADO_HISTORICO] (
     [FechaCambio] DATETIME NOT NULL,
     [IdPersonaResponsable] INT NULL,
     [Observacion] VARCHAR(255) NULL,
-    [IP] VARCHAR(45) NULL,
-    [CreadoEn] DATETIME NOT NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_CUENTA_COBRO_ESTADO_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -458,7 +637,15 @@ GO
 CREATE TABLE [gestion_humana].[DEPARTAMENTO] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_DEPARTAMENTO] PRIMARY KEY,
     [NombreDepartamento] VARCHAR(100) NOT NULL,
-    [IdPais] INT NOT NULL
+    [IdPais] INT NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_DEPARTAMENTO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -471,8 +658,14 @@ CREATE TABLE [gestion_humana].[EMPRESA] (
     [Direccion] VARCHAR(100) NOT NULL,
     [Telefono] VARCHAR(20) NOT NULL,
     [PeriodoPago] VARCHAR(20) NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_EMPRESA_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -485,8 +678,14 @@ CREATE TABLE [gestion_humana].[EPS] (
     [Telefono2] VARCHAR(20) NULL,
     [Correo] VARCHAR(100) NULL,
     [Contacto] VARCHAR(100) NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_EPS_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -494,14 +693,30 @@ GO
 CREATE TABLE [gestion_humana].[ESTADO] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ESTADO] PRIMARY KEY,
     [TipoEstado] VARCHAR(50) NOT NULL,
-    [Descripcion] VARCHAR(50) NOT NULL
+    [Descripcion] VARCHAR(50) NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_ESTADO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
 -- Catálogo de estados civiles.
 CREATE TABLE [gestion_humana].[ESTADO_CIVIL] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ESTADO_CIVIL] PRIMARY KEY,
-    [Descripcion] VARCHAR(50) NOT NULL
+    [Descripcion] VARCHAR(50) NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_ESTADO_CIVIL_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -515,15 +730,29 @@ CREATE TABLE [gestion_humana].[FONDO] (
     [Telefono2] VARCHAR(20) NULL,
     [Correo] VARCHAR(100) NULL,
     [Contacto] VARCHAR(100) NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_FONDO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
 -- Catálogo de géneros.
 CREATE TABLE [gestion_humana].[GENERO] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_GENERO] PRIMARY KEY,
-    [Descripcion] VARCHAR(50) NOT NULL
+    [Descripcion] VARCHAR(50) NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_GENERO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -534,8 +763,14 @@ CREATE TABLE [gestion_humana].[HORARIO] (
     [NombreHorario] VARCHAR(100) NOT NULL,
     [Descripcion] VARCHAR(255) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_HORARIO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -547,8 +782,14 @@ CREATE TABLE [gestion_humana].[HORARIO_BREAK] (
     [HoraInicio] TIME(7) NOT NULL,
     [HoraFin] TIME(7) NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_HORARIO_BREAK_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -562,8 +803,14 @@ CREATE TABLE [gestion_humana].[HORARIO_DETALLE] (
     [BreakMinutos] INT NULL,
     [OrdenJornada] INT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_HORARIO_DETALLE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -577,8 +824,15 @@ CREATE TABLE [gestion_humana].[LOG_APLICACION] (
     [TraceId] VARCHAR(100) NULL,
     [IdPersona] INT NULL,
     [UsuarioExterno] VARCHAR(150) NULL,
-    [IP] VARCHAR(45) NULL,
-    [FechaLog] DATETIME NOT NULL
+    [FechaLog] DATETIME NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_LOG_APLICACION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -590,9 +844,15 @@ CREATE TABLE [gestion_humana].[LOG_LOGIN] (
     [Proveedor] VARCHAR(50) NOT NULL,
     [FechaLogin] DATETIME NOT NULL,
     [Exitoso] BIT NOT NULL,
-    [IP] VARCHAR(45) NULL,
-    [UserAgent] VARCHAR(500) NULL,
-    [Mensaje] VARCHAR(255) NULL
+    [Mensaje] VARCHAR(255) NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_LOG_LOGIN_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -607,8 +867,14 @@ CREATE TABLE [gestion_humana].[NOTIFICACION] (
     [FechaEnvio] DATETIME NOT NULL,
     [FechaLectura] DATETIME NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_NOTIFICACION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -620,8 +886,14 @@ CREATE TABLE [gestion_humana].[NOTIFICACION_LOG] (
     [Resultado] VARCHAR(50) NOT NULL,
     [Detalle] VARCHAR(255) NULL,
     [FechaIntento] DATETIME NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_NOTIFICACION_LOG_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -635,14 +907,29 @@ CREATE TABLE [gestion_humana].[OTROSI_ARCHIVO] (
     [FechaCarga] DATETIME NOT NULL,
     [IdPersonaResponsable] INT NULL,
     [IdEstado] INT NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_OTROSI_ARCHIVO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
 -- Catálogo de países.
 CREATE TABLE [gestion_humana].[PAIS] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_PAIS] PRIMARY KEY,
-    [NombrePais] VARCHAR(100) NOT NULL
+    [NombrePais] VARCHAR(100) NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PAIS_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -655,8 +942,14 @@ CREATE TABLE [gestion_humana].[PARAMETRO_SISTEMA] (
     [TipoDato] VARCHAR(50) NOT NULL,
     [Descripcion] VARCHAR(255) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PARAMETRO_SISTEMA_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -673,8 +966,14 @@ CREATE TABLE [gestion_humana].[PERSONA] (
     [IdGenero] INT NOT NULL,
     [IdEstadoCivil] INT NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PERSONA_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -687,8 +986,14 @@ CREATE TABLE [gestion_humana].[PERSONA_ARCHIVOS] (
     [RutaArchivo] VARCHAR(500) NOT NULL,
     [FechaCarga] DATETIME NOT NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PERSONA_ARCHIVOS_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -702,8 +1007,14 @@ CREATE TABLE [gestion_humana].[PERSONA_CONTACTO] (
     [Direccion] VARCHAR(100) NOT NULL,
     [IdCiudad] INT NOT NULL,
     [CodigoPostal] VARCHAR(10) NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PERSONA_CONTACTO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -715,7 +1026,14 @@ CREATE TABLE [gestion_humana].[PERSONA_CONTRATO_HISTORICO] (
     [FechaInicio] DATE NOT NULL,
     [FechaFin] DATE NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PERSONA_CONTRATO_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -728,8 +1046,14 @@ CREATE TABLE [gestion_humana].[PERSONA_EMERGENCIA] (
     [Telefono] VARCHAR(20) NOT NULL,
     [Direccion] VARCHAR(100) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PERSONA_EMERGENCIA_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -741,7 +1065,14 @@ CREATE TABLE [gestion_humana].[PERSONA_EMPRESA_HISTORICO] (
     [FechaInicio] DATE NOT NULL,
     [FechaFin] DATE NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PERSONA_EMPRESA_HISTORICO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -755,8 +1086,14 @@ CREATE TABLE [gestion_humana].[PERSONA_IDENTIDAD] (
     [CorreoCorporativo] VARCHAR(150) NULL,
     [UltimoLogin] DATETIME NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PERSONA_IDENTIDAD_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -771,8 +1108,14 @@ CREATE TABLE [gestion_humana].[REMUNERACION] (
     [EsActual] BIT NOT NULL,
     [Observacion] VARCHAR(255) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_REMUNERACION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -781,7 +1124,15 @@ CREATE TABLE [gestion_humana].[REMUNERACION_CONCEPTO] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_REMUNERACION_CONCEPTO] PRIMARY KEY,
     [NombreConcepto] VARCHAR(50) NOT NULL,
     [Descripcion] VARCHAR(255) NULL,
-    [IdEstado] INT NOT NULL
+    [IdEstado] INT NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_REMUNERACION_CONCEPTO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -794,8 +1145,14 @@ CREATE TABLE [gestion_humana].[SEDE] (
     [IdCiudad] INT NOT NULL,
     [Telefono] VARCHAR(20) NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_SEDE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -807,22 +1164,44 @@ CREATE TABLE [gestion_humana].[SUPERVISOR_EMPRESA] (
     [FechaInicio] DATE NOT NULL,
     [FechaFin] DATE NULL,
     [IdEstado] INT NOT NULL,
-    [CreadoEn] DATETIME NOT NULL,
-    [ActualizadoEn] DATETIME NULL
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_SUPERVISOR_EMPRESA_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
 -- Tipos de contrato.
 CREATE TABLE [gestion_humana].[TIPO_CONTRATO] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_TIPO_CONTRATO] PRIMARY KEY,
-    [Nombre] VARCHAR(100) NOT NULL
+    [Nombre] VARCHAR(100) NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_TIPO_CONTRATO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
 -- Tipos de documento de identificación.
 CREATE TABLE [gestion_humana].[TIPO_IDENTIFICACION] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_TIPO_IDENTIFICACION] PRIMARY KEY,
-    [Descripcion] VARCHAR(50) NOT NULL
+    [Descripcion] VARCHAR(50) NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_TIPO_IDENTIFICACION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
@@ -833,14 +1212,30 @@ CREATE TABLE [gestion_humana].[TIPO_NOVEDAD] (
     [Descripcion] VARCHAR(255) NULL,
     [AfectaPago] BIT NOT NULL,
     [RequiereSoporte] BIT NOT NULL,
-    [IdEstado] INT NOT NULL
+    [IdEstado] INT NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_TIPO_NOVEDAD_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 
 -- Tipos de relación contractual.
 CREATE TABLE [gestion_humana].[TIPO_RELACION_CONTRACTUAL] (
     [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_TIPO_RELACION_CONTRACTUAL] PRIMARY KEY,
-    [Nombre] VARCHAR(50) NOT NULL
+    [Nombre] VARCHAR(50) NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_TIPO_RELACION_CONTRACTUAL_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
 );
 GO
 

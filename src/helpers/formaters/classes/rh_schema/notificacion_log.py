@@ -23,4 +23,3 @@ class NotificacionLog(SchemaBase):
         self.FechaIntento = FechaIntento
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

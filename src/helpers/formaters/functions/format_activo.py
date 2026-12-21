@@ -1,7 +1,15 @@
 import csv
+from pathlib import Path
+from datetime import datetime
 
-from ..classes.inventario_schema import Activo, Marca, Modelo, EstadoActivo, TipoActivo
-from .formatear_modelo import normalizar_modelo_fila
+from ..classes.inventario_schema import (
+    Activo,
+    EstadoActivo,
+    MarcaActivo as Marca,
+    ModeloActivo as Modelo,
+    TipoActivo,
+)
+from .format_modelo import normalizar_modelo_fila
 
 
 def _texto(valor: str | None) -> str | None:
@@ -19,11 +27,12 @@ def format_activo(
     list_tipos: list[TipoActivo],
 ) -> list[Activo]:
     _ACTIVOS: list[Activo] = []
-    marcas_por_nombre = {marca.marca.casefold(): marca for marca in lis_marcas}
+    marcas_por_nombre = {marca.marca_activo.casefold(): marca for marca in lis_marcas}
     modelos_por_marca_y_nombre = {
-        (modelo.id_marca, modelo.modelo.casefold()): modelo.id
+        (modelo.marca_id, modelo.modelo_activo.casefold()): modelo.id
         for modelo in list_modelos
     }
+    cont_placas_fail = 0;
 
     # El export de activos no trae encabezado y usa coma como delimitador.
     # Orden: 0 id, 1 tipo_id, 2 descripcion, 3 marca, 4 modelo, 5 serial,
@@ -55,6 +64,11 @@ def format_activo(
             # deja de ser visible.
             es_visible = not (len(row) > 15 and row[15].strip())
 
+            
+            if int(row[6].strip()) == 0:
+                cont_placas_fail -= 1
+                row[6] =  str(cont_placas_fail)
+                
             _ACTIVOS.append(Activo(
                 id=int(row[0]),
                 tipo_id=int(row[1]),
@@ -63,7 +77,11 @@ def format_activo(
                 serial=serial,
                 placa=row[6].strip(),
                 estado_id=int(row[7]),
-                esVisible=es_visible,
+                esVisible=1 if es_visible else 0,
                 observacion=_texto(row[8]),
+                created_at=datetime.now()
             ))
+    path = Path(__file__).resolve()
+    path_nuevo = path.parent.parent/'changes'/'Activo.csv'
+    EstadoActivo.write_content(path=path_nuevo, lista_objetos=_ACTIVOS)
     return _ACTIVOS

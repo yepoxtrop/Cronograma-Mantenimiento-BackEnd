@@ -29,4 +29,3 @@ class AuditoriaEvento(SchemaBase):
         self.UserAgent = UserAgent
         self.FechaEvento = FechaEvento
         self.Observacion = Observacion
-        self._registrar()

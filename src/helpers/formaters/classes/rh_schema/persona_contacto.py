@@ -27,4 +27,3 @@ class PersonaContacto(SchemaBase):
         self.CodigoPostal = CodigoPostal
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

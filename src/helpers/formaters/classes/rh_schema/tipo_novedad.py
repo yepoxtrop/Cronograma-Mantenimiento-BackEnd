@@ -18,4 +18,3 @@ class TipoNovedad(SchemaBase):
         self.AfectaPago = AfectaPago
         self.RequiereSoporte = RequiereSoporte
         self.IdEstado = IdEstado
-        self._registrar()

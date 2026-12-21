@@ -1,5 +1,12 @@
 import csv
-from ..classes.inventario_schema import Marca, Activo, Modelo
+from datetime import datetime
+from pathlib import Path
+
+from ..classes.inventario_schema import (
+    Activo,
+    MarcaActivo as Marca,
+    ModeloActivo as Modelo,
+)
 
 
 def format_modelo(path: str, list_marcas: list[Marca]) -> list[Modelo]:
@@ -25,7 +32,9 @@ def format_modelo(path: str, list_marcas: list[Marca]) -> list[Modelo]:
 
     # Relaciona cada modelo con su marca y evita duplicados: la tabla
     # MODELO_ACTIVO tiene una restriccion UNIQUE (marca_id, modelo_activo).
-    marcas_por_nombre = {marca.marca.casefold(): marca for marca in list_marcas}
+    marcas_por_nombre = {
+        marca.marca_activo.casefold(): marca for marca in list_marcas
+    }
     vistos: set[tuple[int, str]] = set()
 
     for marca_name, modelo in modelos_temp:
@@ -39,9 +48,16 @@ def format_modelo(path: str, list_marcas: list[Marca]) -> list[Modelo]:
         vistos.add(clave)
 
         _MODELOS.append(
-            Modelo(id=len(_MODELOS) + 1, modelo=modelo, id_marca=marca.id)
+            Modelo(
+                id=len(_MODELOS) + 1,
+                marca_id=marca.id,
+                modelo_activo=modelo,
+                created_at=datetime.now(),
+            )
         )
-
+    path = Path(__file__).resolve()
+    path_nuevo = path.parent.parent/'changes'/'Modelo.csv'
+    Modelo.write_content(path=path_nuevo, lista_objetos=_MODELOS)
     return _MODELOS
 
 
@@ -180,7 +196,9 @@ def val_model(modelo: str, marca: str, list_marcas: list[Marca]):
     :return: Tupla con la marca y el modelo normalizados.
     :rtype: tuple[str, str]
     """
-    nombres_marcas = [marca_catalogo.marca for marca_catalogo in list_marcas]
+    nombres_marcas = [
+        marca_catalogo.marca_activo for marca_catalogo in list_marcas
+    ]
 
     modelo = modelo.title().strip()
     marca = marca.title().strip()

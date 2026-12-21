@@ -1,6 +1,6 @@
 /*========================================= 
  - DATABASE:Inventario_Core
- - TIPO:Datos semilla (DML) - requiere ejecutar Inventario_Core.sql
+ - TIPO:Datos semilla (DML) - requiere ejecutar Rh_Schema.sql y Inventario_Schema.sql
  - BY: Luis A. Sarmiento D.
  - DATE: 02-12-2026
  - VERSION: 0.2
@@ -27,7 +27,7 @@ BEGIN TRY
     -- =================================================================
     -- Catalogos base (idempotentes)
     -- =================================================================
-    INSERT INTO [dbo].[TIPO_ACTIVO] ([tipo_activo])
+    INSERT INTO [inventario].[TIPO_ACTIVO] ([tipo_activo])
     SELECT v.* FROM (VALUES
         (N'BATERIA PORTATIL'),
         (N'CARGADOR'),
@@ -76,9 +76,9 @@ BEGIN TRY
         (N'HUB USB'),
         (N'RACK')
     ) AS v([tipo_activo])
-    WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TIPO_ACTIVO] t WHERE t.[tipo_activo] = v.[tipo_activo]);
+    WHERE NOT EXISTS (SELECT 1 FROM [inventario].[TIPO_ACTIVO] t WHERE t.[tipo_activo] = v.[tipo_activo]);
 
-    INSERT INTO [dbo].[ESTADO_ACTIVO] ([estado_activo], [observacion])
+    INSERT INTO [inventario].[ESTADO_ACTIVO] ([estado_activo], [observacion])
     SELECT v.[estado_activo], v.[observacion]
     FROM (VALUES
         (N'ALISTAMIENTO', N'Activo en proceso de preparación, configuración o validación antes de ser entregado o puesto en operación.'),
@@ -91,10 +91,10 @@ BEGIN TRY
         (N'EN REPARACION', N'Activo sometido a mantenimiento correctivo o reparación para restablecer sus condiciones operativas.')
     ) AS v([estado_activo], [observacion])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[ESTADO_ACTIVO] t WHERE t.[estado_activo] = v.[estado_activo]
+        SELECT 1 FROM [inventario].[ESTADO_ACTIVO] t WHERE t.[estado_activo] = v.[estado_activo]
     );
 
-    INSERT INTO [dbo].[VELOCIDAD] ([nombre], [valor_estandar], [unidad], [categoria], [observacion])
+    INSERT INTO [inventario].[VELOCIDAD] ([nombre], [valor_estandar], [unidad], [categoria], [observacion])
     SELECT v.[nombre], v.[valor_estandar], v.[unidad], v.[categoria], v.[observacion]
     FROM (VALUES
         (N'USB 2.0', 480, N'Mbps', N'bus', N'Interfaz USB 2.0 de 480 Mbps; presente en periféricos y equipos de generaciones anteriores.'),
@@ -116,9 +116,9 @@ BEGIN TRY
         (N'6400MHz', 6400, N'MHz', N'memoria', N'Velocidad máxima común de DDR5. Tecnología de última generación para estaciones especializadas y servidores.'),
         (N'S/D', NULL, NULL, NULL, N'Velocidad no identificada o no especificada en el inventario. Pendiente de verificación mediante herramientas de diagnóstico.')
     ) AS v([nombre], [valor_estandar], [unidad], [categoria], [observacion])
-    WHERE NOT EXISTS (SELECT 1 FROM [dbo].[VELOCIDAD] t WHERE t.[nombre] = v.[nombre]);
+    WHERE NOT EXISTS (SELECT 1 FROM [inventario].[VELOCIDAD] t WHERE t.[nombre] = v.[nombre]);
 
-    INSERT INTO [dbo].[CAPACIDAD] ([valor], [unidad], [descripcion])
+    INSERT INTO [inventario].[CAPACIDAD] ([valor], [unidad], [descripcion])
     SELECT v.[valor], v.[unidad], v.[descripcion]
     FROM (VALUES
         (1, N'GB', N'Capacidad mínima de RAM. Insuficiente para sistemas operativos modernos, solo apta para equipos legacy con tareas muy básicas.'),
@@ -150,12 +150,12 @@ BEGIN TRY
         (10, N'TB', N'Capacidad máxima común en discos empresariales. Destinado a servidores corporativos, centros de datos y almacenamiento masivo empresarial.')
     ) AS v([valor], [unidad], [descripcion])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[CAPACIDAD] t
+        SELECT 1 FROM [inventario].[CAPACIDAD] t
         WHERE t.[valor] = v.[valor] AND t.[unidad] = v.[unidad]
     );
 
 
-    INSERT INTO [dbo].[AREAS_SEDE] ([area_se])
+    INSERT INTO [inventario].[AREAS_SEDE] ([area_se])
     SELECT v.[area_se]
     FROM (VALUES
         (N'Gestion Humana'),
@@ -171,11 +171,11 @@ BEGIN TRY
         (N'Gerencia')
     ) AS v([area_se])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[AREAS_SEDE] t WHERE t.[area_se] = v.[area_se]
+        SELECT 1 FROM [inventario].[AREAS_SEDE] t WHERE t.[area_se] = v.[area_se]
     );
 
     -- Puestos de trabajo: el area se resuelve por nombre, nunca por el IDENTITY.
-    INSERT INTO [dbo].[PUESTOS_TRABAJO] ([puesto], [area_sede_id])
+    INSERT INTO [inventario].[PUESTOS_TRABAJO] ([puesto], [area_sede_id])
     SELECT v.[puesto], a.[id]
     FROM (VALUES
         (N'GH-01', N'Gestion Humana'),
@@ -350,14 +350,14 @@ BEGIN TRY
         (N'SJP-01', N'Sala de Juntas Primer Piso'),
         (N'SJS-01', N'Sala de Juntas Segundo Piso')
     ) AS v([puesto], [area_se])
-    JOIN [dbo].[AREAS_SEDE] AS a ON a.[area_se] = v.[area_se]
+    JOIN [inventario].[AREAS_SEDE] AS a ON a.[area_se] = v.[area_se]
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[PUESTOS_TRABAJO] t
+        SELECT 1 FROM [inventario].[PUESTOS_TRABAJO] t
         WHERE t.[puesto] = v.[puesto] AND t.[area_sede_id] = a.[id]
     );
 
 
-    INSERT INTO [dbo].[TIPO_MANTENIMIENTO] ([tipo_mantenimiento], [observacion])
+    INSERT INTO [inventario].[TIPO_MANTENIMIENTO] ([tipo_mantenimiento], [observacion])
     SELECT v.[tipo_mantenimiento], v.[observacion]
     FROM (VALUES
         ('PREVENTIVO', 'Mantenimiento planificado y periódico realizado para evitar fallas futuras, prolongar la vida útil del equipo y mantener su rendimiento óptimo (ej: limpieza interna, cambio de pasta térmica, actualización de drivers).'),
@@ -365,11 +365,11 @@ BEGIN TRY
         ('CORRECTIVO', 'Mantenimiento realizado después de que se presenta una falla o avería, con el objetivo de restaurar el funcionamiento normal del equipo (ej: reemplazo de fuente dañada, reparación de tarjeta madre, recuperación de sistema operativo).')
     ) AS v([tipo_mantenimiento], [observacion])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[TIPO_MANTENIMIENTO] t WHERE t.[tipo_mantenimiento] = v.[tipo_mantenimiento]
+        SELECT 1 FROM [inventario].[TIPO_MANTENIMIENTO] t WHERE t.[tipo_mantenimiento] = v.[tipo_mantenimiento]
     );
     
 
-    INSERT INTO [dbo].[ESTADO_MANTENIMIENTO] ([estado_mantenimiento], [observacion])
+    INSERT INTO [inventario].[ESTADO_MANTENIMIENTO] ([estado_mantenimiento], [observacion])
     SELECT v.[estado_mantenimiento], v.[observacion]
     FROM (VALUES
         ('PROGRAMADO', 'Mantenimiento planificado y pendiente de ejecución.'),
@@ -378,11 +378,11 @@ BEGIN TRY
         ('No realizado', 'Mantenimiento que no pudo ejecutarse según lo programado.')
     ) AS v([estado_mantenimiento], [observacion])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[ESTADO_MANTENIMIENTO] t WHERE t.[estado_mantenimiento] = v.[estado_mantenimiento]
+        SELECT 1 FROM [inventario].[ESTADO_MANTENIMIENTO] t WHERE t.[estado_mantenimiento] = v.[estado_mantenimiento]
     );
 
     
-    INSERT INTO [dbo].[TIPO_SOFTWARE] ([nombre], [observacion])
+    INSERT INTO [inventario].[TIPO_SOFTWARE] ([nombre], [observacion])
     SELECT v.[nombre], v.[observacion]
     FROM (VALUES
         (N'SISTEMA OPERATIVO', N'Software base que gestiona el hardware y permite la ejecución de aplicaciones (ej: Windows, Linux, macOS).'),
@@ -418,12 +418,12 @@ BEGIN TRY
         (N'SIN DEFINIR', N'Software cuya categoría aún no ha sido identificada o clasificada dentro del inventario.')
     ) AS v([nombre], [observacion])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[TIPO_SOFTWARE] t WHERE t.[nombre] = v.[nombre]
+        SELECT 1 FROM [inventario].[TIPO_SOFTWARE] t WHERE t.[nombre] = v.[nombre]
     );
 
 
     -- Las categorias se resuelven por nombre para no depender del orden de los IDENTITY.
-    INSERT INTO [dbo].[SOFTWARE]
+    INSERT INTO [inventario].[SOFTWARE]
            ([tipo_software_id]
            ,[nombre]
            ,[version]
@@ -493,13 +493,13 @@ BEGIN TRY
         (N'REPRODUCTOR MULTIMEDIA', N'Windows Media Player', NULL, NULL, N'Reproductor multimedia nativo de Windows para audio y video.'),
         (N'SIN DEFINIR', N'Software Sin Identificar', NULL, NULL, N'Software detectado en inventario cuya categoría o función aún no ha sido clasificada.')
     ) AS v([tipo_software], [nombre], [version], [editorial], [observacion])
-    JOIN [dbo].[TIPO_SOFTWARE] AS ts ON ts.[nombre] = v.[tipo_software]
+    JOIN [inventario].[TIPO_SOFTWARE] AS ts ON ts.[nombre] = v.[tipo_software]
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[SOFTWARE] s
+        SELECT 1 FROM [inventario].[SOFTWARE] s
         WHERE s.[nombre] = v.[nombre] AND s.[tipo_software_id] = ts.[id]
     );
     
-    INSERT INTO [dbo].[TIPO_COMPONENTE] ([nombre])
+    INSERT INTO [inventario].[TIPO_COMPONENTE] ([nombre])
     SELECT v.* FROM (VALUES
         ('Procesador'),
         ('Memoria RAM'),
@@ -520,9 +520,9 @@ BEGIN TRY
         ('Puerto HDMI'),
         ('Puerto DisplayPort')
     ) AS v([nombre])
-    WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TIPO_COMPONENTE] t WHERE t.[nombre] = v.[nombre]);
+    WHERE NOT EXISTS (SELECT 1 FROM [inventario].[TIPO_COMPONENTE] t WHERE t.[nombre] = v.[nombre]);
 
-    INSERT INTO [dbo].[MARCA_ACTIVO] ([marca_activo], [observacion])
+    INSERT INTO [inventario].[MARCA_ACTIVO] ([marca_activo], [observacion])
     SELECT v.[marca_activo], v.[observacion]
     FROM (VALUES
         (N'HP', N'Fabricante de computadores, impresoras y soluciones tecnológicas para empresas, educación y uso personal.'),
@@ -590,14 +590,14 @@ BEGIN TRY
         (N'Genérica', N'Marca no identificada o sin fabricante conocido en el inventario.')
     ) AS v([marca_activo], [observacion])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[MARCA_ACTIVO] t
+        SELECT 1 FROM [inventario].[MARCA_ACTIVO] t
         WHERE t.[marca_activo] = v.[marca_activo]
     );
 
     -- =================================================================
     -- Marcas adicionales derivadas del inventario.
     -- =================================================================
-    INSERT INTO [dbo].[MARCA_ACTIVO] ([marca_activo], [observacion])
+    INSERT INTO [inventario].[MARCA_ACTIVO] ([marca_activo], [observacion])
     SELECT v.[marca_activo], v.[observacion]
     FROM (VALUES
         (N'AOC', N'Fabricante de monitores y pantallas para computador.'),
@@ -640,12 +640,12 @@ BEGIN TRY
         (N'Sin marca', N'Indica que el fabricante del activo no está especificado.')
     ) AS v([marca_activo], [observacion])
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[MARCA_ACTIVO] t
+        SELECT 1 FROM [inventario].[MARCA_ACTIVO] t
         WHERE t.[marca_activo] = v.[marca_activo]
     );
 
     -- Modelos unicos derivados de src/database/data/Modelos_Modificados.csv.
-    INSERT INTO [dbo].[MODELO_ACTIVO] ([marca_id], [modelo_activo])
+    INSERT INTO [inventario].[MODELO_ACTIVO] ([marca_id], [modelo_activo])
     SELECT DISTINCT m.[id], v.[modelo]
     FROM (VALUES
         (N'HP', N'Pavillion Laptop14-Ce0001La'),
@@ -1177,56 +1177,19 @@ BEGIN TRY
         (N'HP', N'La2405X'),
         (N'Genius', N'Km-100Se')
     ) AS v([marca], [modelo])
-    JOIN [dbo].[MARCA_ACTIVO] AS m ON m.[marca_activo] = v.[marca]
+    JOIN [inventario].[MARCA_ACTIVO] AS m ON m.[marca_activo] = v.[marca]
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[MODELO_ACTIVO] x
+        SELECT 1 FROM [inventario].[MODELO_ACTIVO] x
         WHERE x.[marca_id] = m.[id] AND x.[modelo_activo] = v.[modelo]
     );
-    INSERT INTO [dbo].[EMPLEADO_REF]
-            ([id_persona_externa]
-            ,[numero_documento]
-            ,[nombre_completo]
-            ,[area]
-            ,[cargo]
-            ,[sede]
-            ,[activo]
-            ,[sincronizado_en])
-        SELECT v.[id_persona_externa]
-             , v.[numero_documento]
-             , v.[nombre_completo]
-             , v.[area]
-             , v.[cargo]
-             , v.[sede]
-             , v.[activo]
-             , v.[sincronizado_en]
-        FROM (VALUES
-            (990001, 'TEST-EMP-001', N'Empleado de prueba 001', N'Tecnología', N'Técnico de sistemas', N'Sede de prueba', 1, SYSUTCDATETIME()),
-            (990002, 'TEST-EMP-002', N'Empleado de prueba 002', N'Administrativa', N'Auxiliar administrativo', N'Sede de prueba', 1, SYSUTCDATETIME()),
-            (990003, 'TEST-EMP-003', N'Empleado de prueba 003', N'Tecnología', N'Técnico de sistemas', N'Sede de prueba', 1, SYSUTCDATETIME()),
-            (990004, 'TEST-EMP-004', N'Empleado de prueba 004', N'Infraestructura', N'Coordinador de infraestructura', N'Sede de prueba', 1, SYSUTCDATETIME()),
-            (990005, 'TEST-EMP-005', N'Empleado de prueba 005', N'Soporte TI', N'Analista de soporte', N'Sede de prueba', 1, SYSUTCDATETIME())
-        ) AS v([id_persona_externa], [numero_documento], [nombre_completo], [area], [cargo], [sede], [activo], [sincronizado_en])
-        WHERE NOT EXISTS (
-            SELECT 1 FROM [dbo].[EMPLEADO_REF] e
-            WHERE e.[id_persona_externa] = v.[id_persona_externa]
-        );
     
     
-
-    -- Usuario semilla asociado al primer tecnico de ejemplo (EMPLEADO_REF 990001).
-    INSERT INTO [dbo].[USUARIO_APP] ([empleado_ref_id], [usuario], [rol])
-    SELECT e.[id], N'TEST-EMP-001', N'TECHNICIAN'
-    FROM [dbo].[EMPLEADO_REF] e
-    WHERE e.[id_persona_externa] = 990001
-      AND NOT EXISTS (
-          SELECT 1 FROM [dbo].[USUARIO_APP] u WHERE u.[usuario] = N'TEST-EMP-001'
-      );
 
     -- Activos derivados de Activos_Modificados.csv.
     -- Los IDs de tipo/estado se resuelven por nombre y los modelos por marca/modelo.
     -- La descripcion y observacion se almacenan por separado; esVisible proviene del CSV.
     -- Serial "0" pasa a NULL; placas "0" o repetidas reciben un marcador estable y unico.
-    -- deleted_at no se reconstruye porque el CSV solo conserva esVisible.
+    -- EliminadoEn no se reconstruye porque el CSV solo conserva esVisible.
     IF OBJECT_ID('tempdb..#ACTIVO_SOURCE') IS NOT NULL DROP TABLE #ACTIVO_SOURCE;
     CREATE TABLE #ACTIVO_SOURCE (
         [fuente_fila] INT NOT NULL PRIMARY KEY,
@@ -4772,25 +4735,15 @@ BEGIN TRY
         (3518, N'MOUSE', N'Genius', N'Km-100Se', N'35L98415703801M', N'6610', N'ASIGNADO', 1, N'Mouse Usb', N'Proyecto Cerips'),
         (3519, N'MOUSE', N'Genius', N'Km-100Se', N'35L98415703803M', N'6612', N'ASIGNADO', 1, N'Mouse Usb', N'Proyecto Cerips');
 
-    IF NOT EXISTS (
-        SELECT 1
-        FROM [dbo].[USUARIO_APP] u
-        JOIN [dbo].[EMPLEADO_REF] e ON e.[id] = u.[empleado_ref_id]
-        WHERE u.[usuario] = N'TEST-EMP-001' AND e.[id_persona_externa] = 990001
-    )
-    BEGIN
-        ;THROW 50002, N'No se pudo resolver el usuario semilla del primer tecnico de ejemplo.', 1;
-    END;
-
     IF EXISTS (
         SELECT 1
         FROM #ACTIVO_SOURCE s
-        WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TIPO_ACTIVO] t WHERE t.[tipo_activo] = s.[tipo_activo])
-           OR NOT EXISTS (SELECT 1 FROM [dbo].[ESTADO_ACTIVO] e WHERE e.[estado_activo] = s.[estado_activo])
+        WHERE NOT EXISTS (SELECT 1 FROM [inventario].[TIPO_ACTIVO] t WHERE t.[tipo_activo] = s.[tipo_activo])
+           OR NOT EXISTS (SELECT 1 FROM [inventario].[ESTADO_ACTIVO] e WHERE e.[estado_activo] = s.[estado_activo])
            OR NOT EXISTS (
                 SELECT 1
-                FROM [dbo].[MARCA_ACTIVO] m
-                JOIN [dbo].[MODELO_ACTIVO] md ON md.[marca_id] = m.[id]
+                FROM [inventario].[MARCA_ACTIVO] m
+                JOIN [inventario].[MODELO_ACTIVO] md ON md.[marca_id] = m.[id]
                 WHERE m.[marca_activo] = s.[marca_activo]
                   AND md.[modelo_activo] = s.[modelo_activo]
            )
@@ -4808,24 +4761,22 @@ BEGIN TRY
             s.[placa],
             e.[id] AS [estado_id],
             s.[esVisible],
-            s.[observacion],
-            u.[id] AS [tecnico_id]
+            s.[observacion]
         FROM #ACTIVO_SOURCE s
-        JOIN [dbo].[TIPO_ACTIVO] t ON t.[tipo_activo] = s.[tipo_activo]
-        JOIN [dbo].[ESTADO_ACTIVO] e ON e.[estado_activo] = s.[estado_activo]
-        JOIN [dbo].[MARCA_ACTIVO] m ON m.[marca_activo] = s.[marca_activo]
-        JOIN [dbo].[MODELO_ACTIVO] md
+        JOIN [inventario].[TIPO_ACTIVO] t ON t.[tipo_activo] = s.[tipo_activo]
+        JOIN [inventario].[ESTADO_ACTIVO] e ON e.[estado_activo] = s.[estado_activo]
+        JOIN [inventario].[MARCA_ACTIVO] m ON m.[marca_activo] = s.[marca_activo]
+        JOIN [inventario].[MODELO_ACTIVO] md
           ON md.[marca_id] = m.[id] AND md.[modelo_activo] = s.[modelo_activo]
-        JOIN [dbo].[USUARIO_APP] u ON u.[usuario] = N'TEST-EMP-001'
     )
-    INSERT INTO [dbo].[ACTIVO]
-        ([tipo_id], [modelo_id], [descripcion], [serial], [placa], [estado_id], [esVisible], [observacion], [tecnico_id])
+    INSERT INTO [inventario].[ACTIVO]
+        ([tipo_id], [modelo_id], [descripcion], [serial], [placa], [estado_id], [esVisible], [observacion])
     SELECT
         s.[tipo_id], s.[modelo_id], s.[descripcion], s.[serial], s.[placa],
-        s.[estado_id], s.[esVisible], s.[observacion], s.[tecnico_id]
+        s.[estado_id], s.[esVisible], s.[observacion]
     FROM [ActivosResueltos] s
     WHERE NOT EXISTS (
-        SELECT 1 FROM [dbo].[ACTIVO] a
+        SELECT 1 FROM [inventario].[ACTIVO] a
         WHERE a.[placa] = s.[placa]
            OR (s.[serial] IS NOT NULL AND a.[serial] = s.[serial])
     );

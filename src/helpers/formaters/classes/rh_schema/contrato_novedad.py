@@ -32,4 +32,3 @@ class ContratoNovedad(SchemaBase):
         self.IdPersonaResponsable = IdPersonaResponsable
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

@@ -10,4 +10,3 @@ class TipoRelacionContractual(SchemaBase):
     ) -> None:
         self.Id = Id
         self.Nombre = Nombre
-        self._registrar()

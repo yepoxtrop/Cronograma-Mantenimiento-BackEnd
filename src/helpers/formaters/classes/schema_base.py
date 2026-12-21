@@ -1,22 +1,20 @@
 from __future__ import annotations
 
-from typing import ClassVar
+import csv
 
 
 class SchemaBase:
-    lista_objetos: ClassVar[list[SchemaBase]] = []
+    @classmethod
+    def write_content(
+        cls,
+        path: str,
+        lista_objetos: list[SchemaBase],
+    ) -> None:
+        if not lista_objetos:
+            raise ValueError("lista_objetos no puede estar vacía")
 
-    def __init_subclass__(cls) -> None:
-        super().__init_subclass__()
-        cls.lista_objetos = []
-
-    def _registrar(self) -> None:
-        type(self).lista_objetos.append(self)
-
-    def __str__(self) -> str:
-        attributes = "\n".join(
-            f"  - {name}={value!r}" for name, value in vars(self).items()
-        )
-        if not attributes:
-            return type(self).__name__
-        return f"{type(self).__name__}\n{attributes}"
+        fieldnames = list(vars(lista_objetos[0]))
+        with open(path, "w", encoding="utf-8", newline="") as libro:
+            escritor = csv.DictWriter(libro, fieldnames=fieldnames)
+            escritor.writeheader()
+            escritor.writerows(vars(objeto) for objeto in lista_objetos)

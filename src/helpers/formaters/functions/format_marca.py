@@ -1,5 +1,7 @@
 import csv
-from ..classes.inventario_schema import Marca, Activo
+from pathlib import Path
+from ..classes.inventario_schema import Activo, MarcaActivo as Marca
+from datetime import datetime
 
 def format_marca(path: str) -> list[Marca]:
     _MARCAS: list[Marca] = []
@@ -7,7 +9,7 @@ def format_marca(path: str) -> list[Marca]:
     marcas_temp.add('Genérica')
     marcas_temp.add('Sin Marca')
 
-    with open(path, 'r', encoding='utf-8-sig', newline='') as file:
+    with open(path, 'r', encoding='utf-8', newline='') as file:
         reader = csv.reader(file, delimiter=',')
         for row in reader:
             if not row or len(row) <= 3:
@@ -39,6 +41,14 @@ def format_marca(path: str) -> list[Marca]:
                 marcas_temp.add(marca_formateada)
 
     for cont, marca in enumerate(sorted(marcas_temp), start=1):
-        _MARCAS.append(Marca(cont, marca))
-
+        _MARCAS.append(
+            Marca(
+                id=cont,
+                marca_activo=marca,
+                created_at=datetime.now(),
+            )
+        )
+    path = Path(__file__).resolve()
+    path_nuevo = path.parent.parent/'changes'/'Marca.csv'
+    Marca.write_content(path=path_nuevo, lista_objetos=_MARCAS)
     return _MARCAS

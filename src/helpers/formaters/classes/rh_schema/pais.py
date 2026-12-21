@@ -10,4 +10,3 @@ class Pais(SchemaBase):
     ) -> None:
         self.Id = Id
         self.NombrePais = NombrePais
-        self._registrar()

@@ -21,4 +21,3 @@ class PersonaEmpresaHistorico(SchemaBase):
         self.FechaFin = FechaFin
         self.IdEstado = IdEstado
         self.CreadoEn = CreadoEn
-        self._registrar()

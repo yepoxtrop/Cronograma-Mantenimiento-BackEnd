@@ -31,4 +31,3 @@ class ContratoPlantillaVersion(SchemaBase):
         self.IdEstado = IdEstado
         self.CreadoEn = CreadoEn
         self.ActualizadoEn = ActualizadoEn
-        self._registrar()

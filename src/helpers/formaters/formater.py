@@ -2,12 +2,18 @@ import os
 
 from pathlib import Path
 from .functions import (
+    format_activo,
+    format_asignacion,
+    format_estado_activo,
     format_estado_civil,
     format_estado_rh,
+    format_marca,
+    format_persona,
+    format_tipo_activo,
     format_tipo_genero,
     format_tipo_identificacion,
-    formater_persona
 )
+from .functions.format_modelo import format_modelo
 
 # Validacion de ruta
 ruta = Path(__file__).resolve()
@@ -30,51 +36,32 @@ TIPO_IDENTIFICACION = format_tipo_identificacion(
 TIPO_GENERO = format_tipo_genero()
 TIPO_ESTADO_RH = format_estado_rh()
 TIPO_ESTADO_CIVIL = format_estado_civil()
-PERSONA = formater_persona(
-    path_terceros=str(dict_files['terceros']),
-    path_terceros_empleados=str(dict_files['terceros_empleados']),
-    path_empleados=str(dict_files['empleados']),
-    list_genero=TIPO_GENERO,
-    list_tipo_doc=TIPO_IDENTIFICACION,
-    list_civil=TIPO_ESTADO_CIVIL,
-    list_estado=TIPO_ESTADO_RH
-)
-
-for element in PERSONA:
-    print(element)
-
+# PERSONA = format_persona(
+#     path_terceros=str(dict_files['terceros']),
+#     path_terceros_empleados=str(dict_files['terceros_empleados']),
+#     path_empleados=str(dict_files['empleados']),
+#     list_genero=TIPO_GENERO,
+#     list_tipo_doc=TIPO_IDENTIFICACION,
+#     list_civil=TIPO_ESTADO_CIVIL,
+#     list_estado=TIPO_ESTADO_RH
+# )
 
 # Ajuste Inventario
 
-# marcas = format_marca(path=dict_files['activos'])
-# modelos = format_modelo(path=dict_files['activos'], list_marcas=marcas)
-# estado_activo = format_estado_activo(path=dict_files['estados_activos'])
-# tipos_activos = format_tipo_activo(path=dict_files['tipos_activos'])
+TIPO_ACTIVOS = format_tipo_activo(path=dict_files['tipos_activos'])
+ESTADO_ACTIVOS = format_estado_activo(path=dict_files['estados_activos'])
+MARCAS = format_marca(path=dict_files['activos'])
+MODELOS = format_modelo(path=dict_files['activos'], list_marcas=MARCAS)
+ACTIVOS = format_activo(
+    path=dict_files['activos'],
+    lis_marcas=MARCAS,
+    list_modelos=MODELOS,
+    list_estados=ESTADO_ACTIVOS,
+    list_tipos=TIPO_ACTIVOS,
+)
 
 # sedes = format_sede(path=dict_files['sedes'])
-# activos = format_activo(
-#     path=dict_files['activos'],
-#     lis_marcas=marcas,
-#     list_modelos=modelos,
-#     list_estados=estado_activo,
-#     list_tipos=tipos_activos,
-# )
-
 # asignaciones = format_asignacion(
 #     path_asignaciones=dict_files['asignaciones'],
 #     path_detalles=dict_files['detalles'],
 # )
-
-# personas = format_persona(
-#     path_terceros=dict_files['terceros'],
-#     path_empleados=dict_files['empleados'],
-#     path_terceros_empleados=dict_files['terceros_empleados'],
-# )
-
-
-# nueva_mod = ruta.parent
-# final_mod = Path(nueva_mod) / 'changes'
-# if not final_mod.exists():
-#     os.makedirs(Path(nueva_mod) / 'changes')
-
-# write_tipo_activo(path=Path(final_mod)/'tipo_activo.csv', list_tipo_activo=tipos_activos)

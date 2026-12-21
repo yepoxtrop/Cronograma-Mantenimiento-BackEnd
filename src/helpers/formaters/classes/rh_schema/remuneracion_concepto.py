@@ -14,4 +14,3 @@ class RemuneracionConcepto(SchemaBase):
         self.NombreConcepto = NombreConcepto
         self.Descripcion = Descripcion
         self.IdEstado = IdEstado
-        self._registrar()
