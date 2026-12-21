@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 
 from ..classes.inventario_schema import Sede
 
@@ -17,4 +18,7 @@ def format_sede(path: str) -> list[Sede]:
                     observacion=(row[2].strip() or None) if len(row) > 2 else None,
                 )
             )
+    path = Path(__file__).resolve()
+    path_nuevo = path.parent.parent/'changes'/'TipoActivo.csv'
+    Sede.write_content(path=path_nuevo, lista_objetos=sedes)
     return sedes

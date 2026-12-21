@@ -17,8 +17,7 @@ class Persona(SchemaBase):
         IdGenero: int,
         IdEstadoCivil: int,
         IdEstado: int,
-        CreadoEn: datetime = datetime.now(),
-        ActualizadoEn: datetime | None = None,
+        CreadoEn: datetime = datetime.now()
     ) -> None:
         self.Id = Id
         self.IdTipoDocumento = IdTipoDocumento
@@ -32,4 +31,3 @@ class Persona(SchemaBase):
         self.IdEstadoCivil = IdEstadoCivil
         self.IdEstado = IdEstado
         self.CreadoEn = CreadoEn
-        self.ActualizadoEn = ActualizadoEn

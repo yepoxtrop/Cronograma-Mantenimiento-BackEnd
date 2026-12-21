@@ -19,6 +19,7 @@ from .functions import (
     format_tipo_identificacion,
     format_tipo_mantenimiento,
     format_tipo_software,
+    format_sede
 )
 from .functions.format_modelo import format_modelo
 
@@ -43,15 +44,16 @@ TIPO_IDENTIFICACION = format_tipo_identificacion(
 TIPO_GENERO = format_tipo_genero()
 TIPO_ESTADO_RH = format_estado_rh()
 TIPO_ESTADO_CIVIL = format_estado_civil()
-# PERSONA = format_persona(
-#     path_terceros=str(dict_files['terceros']),
-#     path_terceros_empleados=str(dict_files['terceros_empleados']),
-#     path_empleados=str(dict_files['empleados']),
-#     list_genero=TIPO_GENERO,
-#     list_tipo_doc=TIPO_IDENTIFICACION,
-#     list_civil=TIPO_ESTADO_CIVIL,
-#     list_estado=TIPO_ESTADO_RH
-# )
+PERSONA = format_persona(
+    path_terceros=str(dict_files['terceros']),
+    path_terceros_empleados=str(dict_files['terceros_empleados']),
+    path_empleados=str(dict_files['empleados']),
+    list_genero=TIPO_GENERO,
+    list_tipo_doc=TIPO_IDENTIFICACION,
+    list_civil=TIPO_ESTADO_CIVIL,
+    list_estado=TIPO_ESTADO_RH
+)
+SEDES = format_sede(path=dict_files['sedes'])
 
 # Ajuste Inventario
 
@@ -74,7 +76,7 @@ ACTIVOS = format_activo(
     list_tipos=TIPO_ACTIVOS,
 )
 
-# sedes = format_sede(path=dict_files['sedes'])
+
 # asignaciones = format_asignacion(
 #     path_asignaciones=dict_files['asignaciones'],
 #     path_detalles=dict_files['detalles'],
