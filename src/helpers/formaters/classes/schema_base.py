@@ -15,6 +15,6 @@ class SchemaBase:
 
         fieldnames = list(vars(lista_objetos[0]))
         with open(path, "w", encoding="utf-8", newline="") as libro:
-            escritor = csv.DictWriter(libro, fieldnames=fieldnames)
+            escritor = csv.DictWriter(libro, fieldnames=fieldnames, lineterminator="\n")
             escritor.writeheader()
             escritor.writerows(vars(objeto) for objeto in lista_objetos)

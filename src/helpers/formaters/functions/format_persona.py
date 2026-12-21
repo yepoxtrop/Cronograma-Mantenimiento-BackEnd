@@ -1,5 +1,5 @@
 import csv;
-from datetime import date, datetime
+from datetime import date
 from ..classes.rh_schema import Persona, Genero, TipoIdentificacion, Estado, EstadoCivil;
 from pathlib import Path
 
@@ -94,8 +94,8 @@ def format_persona(
     return list_personas
 
 
-def val_fecha(fecha:str):
-    if not (fecha == None) and not (fecha == ''):
+def val_fecha(fecha: str | None) -> date | None:
+    if fecha:
         ano = None
         mes = None
         dia = None
@@ -111,6 +111,6 @@ def val_fecha(fecha:str):
             mes = int(fech[1])
             dia = int(fech[0])
 
-        return datetime(ano,mes, dia)
+        return date(ano, mes, dia)
     else:
         return None

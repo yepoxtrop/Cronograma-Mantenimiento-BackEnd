@@ -53,7 +53,7 @@ PERSONA = format_persona(
     list_civil=TIPO_ESTADO_CIVIL,
     list_estado=TIPO_ESTADO_RH
 )
-SEDES = format_sede(path=dict_files['sedes'])
+#SEDES = format_sede(path=dict_files['sedes'])
 
 # Ajuste Inventario
 
