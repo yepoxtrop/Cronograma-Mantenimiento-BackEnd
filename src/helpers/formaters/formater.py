@@ -5,13 +5,20 @@ from .functions import (
     format_activo,
     format_asignacion,
     format_estado_activo,
+    format_estado_mantenimiento,
     format_estado_civil,
     format_estado_rh,
     format_marca,
     format_persona,
+    format_software,
+    format_velocidad,
+    format_capacidad,
     format_tipo_activo,
+    format_tipo_componente,
     format_tipo_genero,
     format_tipo_identificacion,
+    format_tipo_mantenimiento,
+    format_tipo_software,
 )
 from .functions.format_modelo import format_modelo
 
@@ -50,8 +57,15 @@ TIPO_ESTADO_CIVIL = format_estado_civil()
 
 TIPO_ACTIVOS = format_tipo_activo(path=dict_files['tipos_activos'])
 ESTADO_ACTIVOS = format_estado_activo(path=dict_files['estados_activos'])
+TIPOS_COMPONENTES = format_tipo_componente()
+TIPOS_MANTENIMIENTO = format_tipo_mantenimiento()
+ESTADOS_MANTENIMIENTO = format_estado_mantenimiento()
+TIPOS_SOFTWARE = format_tipo_software()
+SOFTWARE = format_software(list_tipo_software=TIPOS_SOFTWARE)
 MARCAS = format_marca(path=dict_files['activos'])
 MODELOS = format_modelo(path=dict_files['activos'], list_marcas=MARCAS)
+VELOCIDADES = format_velocidad()
+CAPACIDADES = format_capacidad()
 ACTIVOS = format_activo(
     path=dict_files['activos'],
     lis_marcas=MARCAS,

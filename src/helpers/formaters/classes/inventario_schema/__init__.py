@@ -15,8 +15,8 @@ if TYPE_CHECKING:
     from .empleado_ref import EmpleadoRef
     from .usuario_app import UsuarioApp
     from .sedes_ref import SedesRef
-    from .areas_sede import AreasSede
-    from .puestos_trabajo import PuestosTrabajo
+    from .area_sede import AreasSede
+    from .puesto_trabajo import PuestosTrabajo
     from .activo import Activo
     from .computador import Computador
     from .router import Router
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from .asignacion import Asignacion
     from .direccion_asignacion import DireccionAsignacion
     from .detalle_asignacion import DetalleAsignacion
-    from .detalle_puestos_trabajo import DetallePuestosTrabajo
+    from .detalle_puesto_trabajo import DetallePuestosTrabajo
     from .mantenimiento import Mantenimiento
     from .detalle_mantenimiento import DetalleMantenimiento
 

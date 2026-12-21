@@ -10,9 +10,16 @@ if TYPE_CHECKING:
     from .format_sede import format_sede
     from .format_tipo_activo import format_tipo_activo
     from .format_estado_civil import format_estado_civil
+    from .format_estado_mantenimiento import format_estado_mantenimiento
     from .format_estado_rh import format_estado_rh
     from .format_persona import format_persona
     from .format_persona import format_persona as formater_persona
+    from .format_software import format_software
+    from .format_tipo_mantenimiento import format_tipo_mantenimiento
+    from .format_tipo_componente import format_tipo_componente
+    from .format_tipo_software import format_tipo_software
+    from .format_velocidad import format_velocidad
+    from .format_capacidad import format_capacidad
     from .format_tipo_genero import format_tipo_genero
     from .format_tipo_identificacion import format_tipo_identificacion
 
@@ -26,10 +33,17 @@ __all__ = (
     "format_asignacion",
     "format_estado_rh",
     "format_estado_civil",
+    "format_estado_mantenimiento",
     "format_tipo_genero",
     "format_tipo_identificacion",
     "format_persona",
     "formater_persona",
+    "format_tipo_mantenimiento",
+    "format_tipo_componente",
+    "format_tipo_software",
+    "format_software",
+    "format_velocidad",
+    "format_capacidad",
 )
 
 _FUNCTION_MODULES = {
@@ -42,10 +56,26 @@ _FUNCTION_MODULES = {
     "format_asignacion": (".format_asignaciones", "format_asignacion"),
     "format_estado_rh": (".format_estado_rh", "format_estado_rh"),
     "format_estado_civil": (".format_estado_civil", "format_estado_civil"),
+    "format_estado_mantenimiento": (
+        ".format_estado_mantenimiento",
+        "format_estado_mantenimiento",
+    ),
     "format_tipo_genero": (".format_tipo_genero", "format_tipo_genero"),
     "format_tipo_identificacion": (".format_tipo_identificacion", "format_tipo_identificacion"),
     "format_persona": (".format_persona", "format_persona"),
     "formater_persona": (".format_persona", "format_persona"),
+    "format_tipo_mantenimiento": (
+        ".format_tipo_mantenimiento",
+        "format_tipo_mantenimiento",
+    ),
+    "format_tipo_componente": (
+        ".format_tipo_componente",
+        "format_tipo_componente",
+    ),
+    "format_tipo_software": (".format_tipo_software", "format_tipo_software"),
+    "format_software": (".format_software", "format_software"),
+    "format_velocidad": (".format_velocidad", "format_velocidad"),
+    "format_capacidad": (".format_capacidad", "format_capacidad"),
 }
 
 
