@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     from .format_tipo_software import format_tipo_software
     from .format_velocidad import format_velocidad
     from .format_capacidad import format_capacidad
+    from .format_instalaciones import format_instalaciones
+    from .format_puestos_trabajo import format_puesto_trabajo
     from .format_tipo_genero import format_tipo_genero
     from .format_tipo_identificacion import format_tipo_identificacion
 
@@ -44,6 +46,8 @@ __all__ = (
     "format_software",
     "format_velocidad",
     "format_capacidad",
+    "format_instalaciones",
+    "format_puesto_trabajo",
 )
 
 _FUNCTION_MODULES = {
@@ -76,6 +80,11 @@ _FUNCTION_MODULES = {
     "format_software": (".format_software", "format_software"),
     "format_velocidad": (".format_velocidad", "format_velocidad"),
     "format_capacidad": (".format_capacidad", "format_capacidad"),
+    "format_instalaciones": (".format_instalaciones", "format_instalaciones"),
+    "format_puesto_trabajo": (
+        ".format_puestos_trabajo",
+        "format_puesto_trabajo",
+    ),
 }
 
 

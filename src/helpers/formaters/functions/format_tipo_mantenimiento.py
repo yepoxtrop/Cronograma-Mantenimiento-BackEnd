@@ -38,7 +38,7 @@ def format_tipo_mantenimiento() -> list[TipoMantenimiento]:
             id=cont,
             tipo_mantenimiento=nombre,
             observacion=observacion,
-            created_at=datetime.now(),
+            CreadoEn=datetime.now(),
         )
         for cont, (nombre, observacion) in enumerate(data, start=1)
     ]

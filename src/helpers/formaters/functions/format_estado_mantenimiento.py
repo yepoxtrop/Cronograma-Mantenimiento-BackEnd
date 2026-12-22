@@ -28,7 +28,7 @@ def format_estado_mantenimiento() -> list[EstadoMantenimiento]:
             id=cont,
             estado_mantenimiento=nombre,
             observacion=observacion,
-            created_at=datetime.now(),
+            CreadoEn=datetime.now(),
         )
         for cont, (nombre, observacion) in enumerate(data, start=1)
     ]

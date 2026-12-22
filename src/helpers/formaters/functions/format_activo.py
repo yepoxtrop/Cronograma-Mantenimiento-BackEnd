@@ -79,7 +79,7 @@ def format_activo(
                 estado_id=int(row[7]),
                 esVisible=1 if es_visible else 0,
                 observacion=_texto(row[8]),
-                created_at=datetime.now()
+                CreadoEn=datetime.now()
             ))
     path = Path(__file__).resolve()
     path_nuevo = path.parent.parent/'changes'/'Activo.csv'

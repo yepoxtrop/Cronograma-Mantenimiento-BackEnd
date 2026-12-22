@@ -14,14 +14,14 @@ class ComposicionHw(SchemaBase):
         serial_componente: str | None = None,
         fecha_instalacion: date | None = None,
         observacion: str | None = None,
-        created_at: datetime,
-        created_by: int | None = None,
-        updated_at: datetime | None = None,
-        updated_by: int | None = None,
-        deleted_at: datetime | None = None,
-        deleted_by: int | None = None,
-        ip_origen: str | None = None,
-        user_agent: str | None = None,
+        CreadoEn: datetime,
+        CreadoPor: int | None = None,
+        ActualizadoEn: datetime | None = None,
+        ActualizadoPor: int | None = None,
+        EliminadoEn: datetime | None = None,
+        EliminadoPor: int | None = None,
+        IpOrigen: str | None = None,
+        AgenteUsuario: str | None = None,
     ) -> None:
         self.id = id
         self.activo_id = activo_id
@@ -31,11 +31,11 @@ class ComposicionHw(SchemaBase):
         self.serial_componente = serial_componente
         self.fecha_instalacion = fecha_instalacion
         self.observacion = observacion
-        self.created_at = created_at
-        self.created_by = created_by
-        self.updated_at = updated_at
-        self.updated_by = updated_by
-        self.deleted_at = deleted_at
-        self.deleted_by = deleted_by
-        self.ip_origen = ip_origen
-        self.user_agent = user_agent
+        self.CreadoEn = CreadoEn
+        self.CreadoPor = CreadoPor
+        self.ActualizadoEn = ActualizadoEn
+        self.ActualizadoPor = ActualizadoPor
+        self.EliminadoEn = EliminadoEn
+        self.EliminadoPor = EliminadoPor
+        self.IpOrigen = IpOrigen
+        self.AgenteUsuario = AgenteUsuario

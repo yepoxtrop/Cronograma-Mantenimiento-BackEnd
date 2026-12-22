@@ -601,7 +601,7 @@ def format_software(list_tipo_software: list[TipoSoftware]) -> list[Software]:
                 version=version,
                 editorial=editorial,
                 observacion=observacion,
-                created_at=datetime.now(),
+                CreadoEn=datetime.now(),
             )
         )
 

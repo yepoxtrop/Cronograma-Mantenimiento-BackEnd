@@ -52,7 +52,7 @@ def format_modelo(path: str, list_marcas: list[Marca]) -> list[Modelo]:
                 id=len(_MODELOS) + 1,
                 marca_id=marca.id,
                 modelo_activo=modelo,
-                created_at=datetime.now(),
+                CreadoEn=datetime.now(),
             )
         )
     path = Path(__file__).resolve()

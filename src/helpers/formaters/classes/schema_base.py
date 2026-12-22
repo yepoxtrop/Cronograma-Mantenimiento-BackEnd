@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import csv
 
-
 class SchemaBase:
     @classmethod
     def write_content(
         cls,
         path: str,
-        lista_objetos: list[SchemaBase],
+        lista_objetos: list[SchemaBase]
     ) -> None:
         if not lista_objetos:
             raise ValueError("lista_objetos no puede estar vacía")

@@ -231,7 +231,7 @@ def format_tipo_software() -> list[TipoSoftware]:
             id=cont,
             nombre=nombre,
             observacion=observacion,
-            created_at=datetime.now(),
+            CreadoEn=datetime.now(),
         )
         for cont, (nombre, observacion) in enumerate(data, start=1)
     ]

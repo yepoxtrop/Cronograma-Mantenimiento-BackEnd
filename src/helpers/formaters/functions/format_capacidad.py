@@ -149,7 +149,7 @@ def format_capacidad() -> list[Capacidad]:
             valor=valor,
             unidad=unidad,
             descripcion=descripcion,
-            created_at=datetime.now(),
+            CreadoEn=datetime.now(),
         )
         for cont, (valor, unidad, descripcion)
         in enumerate(capacidades_data, start=1)

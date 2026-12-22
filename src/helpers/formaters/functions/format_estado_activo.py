@@ -17,7 +17,7 @@ def format_estado_activo(path: str) -> list[EstadoActivo]:
                     id=int(row[0]),
                     estado_activo=row[1].strip(),
                     observacion=(row[2].strip() or None) if len(row) > 2 else None,
-                    created_at=datetime.now()
+                    CreadoEn=datetime.now()
                 )
             )
     path = Path(__file__).resolve()

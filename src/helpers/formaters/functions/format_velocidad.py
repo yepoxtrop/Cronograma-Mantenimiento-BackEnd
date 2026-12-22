@@ -142,7 +142,7 @@ def format_velocidad() -> list[Velocidad]:
             unidad=unidad,
             categoria=categoria,
             observacion=observacion,
-            created_at=datetime.now(),
+            CreadoEn=datetime.now(),
         )
         for cont, (nombre, valor_estandar, unidad, categoria, observacion)
         in enumerate(velocidades_data, start=1)

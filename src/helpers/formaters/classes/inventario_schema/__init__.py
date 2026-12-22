@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from .usuario_app import UsuarioApp
     from .sedes_ref import SedesRef
     from .area_sede import AreasSede
+    from .instalaciones import Instalaciones
     from .puesto_trabajo import PuestosTrabajo
     from .activo import Activo
     from .computador import Computador
@@ -52,6 +53,7 @@ __all__ = (
     "UsuarioApp",
     "SedesRef",
     "AreasSede",
+    "Instalaciones",
     "PuestosTrabajo",
     "Activo",
     "Computador",
@@ -89,7 +91,8 @@ _CLASS_MODULES = {
     "UsuarioApp": ".usuario_app",
     "SedesRef": ".sedes_ref",
     "AreasSede": ".areas_sede",
-    "PuestosTrabajo": ".puestos_trabajo",
+    "Instalaciones": ".instalaciones",
+    "PuestosTrabajo": ".puesto_trabajo",
     "Activo": ".activo",
     "Computador": ".computador",
     "Router": ".router",

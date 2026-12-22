@@ -45,7 +45,7 @@ def format_marca(path: str) -> list[Marca]:
             Marca(
                 id=cont,
                 marca_activo=marca,
-                created_at=datetime.now(),
+                CreadoEn=datetime.now(),
             )
         )
     path = Path(__file__).resolve()

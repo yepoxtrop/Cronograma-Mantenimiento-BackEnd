@@ -29,7 +29,7 @@ def format_tipo_componente() -> list[TipoComponente]:
         TipoComponente(
             id=cont,
             nombre=nombre,
-            created_at=datetime.now(),
+            CreadoEn=datetime.now(),
         )
         for cont, nombre in enumerate(nombres, start=1)
     ]
