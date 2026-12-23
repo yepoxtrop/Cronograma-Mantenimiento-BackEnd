@@ -8,14 +8,13 @@ class Asignacion(SchemaBase):
         *,
         id: int | None = None,
         codigo: str,
-        fecha_asignacion: datetime,
-        fecha_aceptacion: datetime | None = None,
+        fecha_asignacion: datetime | None, 
+        fecha_entrega: datetime | None = None, # Cuando se firma el acta
         acta: str | None = None,
         empleado_id: int,
-        cedula_empleado: str,
-        tipo_asginacion_id: int,
-        tecnico_id: int | None = None,
-        estado: str,
+        tecnico_id: int,
+        sede_id: int,
+        estado: bool,
         observacion: str | None = None,
         CreadoEn: datetime,
         CreadoPor: int | None = None,
@@ -29,11 +28,10 @@ class Asignacion(SchemaBase):
         self.id = id
         self.codigo = codigo
         self.fecha_asignacion = fecha_asignacion
-        self.fecha_aceptacion = fecha_aceptacion
+        self.fecha_entrega = fecha_entrega
         self.acta = acta
         self.empleado_id = empleado_id
-        self.cedula_empleado = cedula_empleado
-        self.tipo_asginacion_id = tipo_asginacion_id
+        self.sede_id = sede_id
         self.tecnico_id = tecnico_id
         self.estado = estado
         self.observacion = observacion

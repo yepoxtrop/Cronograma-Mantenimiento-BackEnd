@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .format_activo import format_activo
-    from .format_asignaciones import format_asignacion
+    from .format_asignacion import format_asignacion
     from .format_estado_activo import format_estado_activo
     from .format_marca import format_marca
     from .format_modelo import format_modelo
@@ -57,7 +57,7 @@ _FUNCTION_MODULES = {
     "format_marca": (".format_marca", "format_marca"),
     "format_modelo": (".format_modelo", "format_modelo"),
     "format_sede": (".format_sede", "format_sede"),
-    "format_asignacion": (".format_asignaciones", "format_asignacion"),
+    "format_asignacion": (".format_asignacion", "format_asignacion"),
     "format_estado_rh": (".format_estado_rh", "format_estado_rh"),
     "format_estado_civil": (".format_estado_civil", "format_estado_civil"),
     "format_estado_mantenimiento": (

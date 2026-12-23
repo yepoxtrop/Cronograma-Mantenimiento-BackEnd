@@ -5,6 +5,7 @@ from pathlib import Path
 import csv
 
 import psycopg
+from psycopg import sql
 from dotenv import load_dotenv
 
 _HERE = Path(__file__).resolve().parent
@@ -46,9 +47,48 @@ def consulta_base():
             cur.execute("SELECT table_schema, table_name FROM information_schema.tables WHERE table_type = 'BASE TABLE'   AND table_schema NOT IN ('pg_catalog', 'information_schema')ORDER BY table_schema, table_name;")
             tablas = cur.fetchall()
             
-            for tabla in tablas:
-                tem_path_file = Path(final)/tabla[1]
-                cur.execute(F"SELECT *FROM {tabla[1]} order by id asc")
+            for esquema, tabla in tablas:
+                cur.execute(
+                    """
+                    SELECT column_name, data_type
+                    FROM information_schema.columns
+                    WHERE table_schema = %s AND table_name = %s
+                    ORDER BY ordinal_position;
+                    """,
+                    (esquema, tabla),
+                )
+                columnas = cur.fetchall()
+                if not columnas:
+                    continue
+
+                campos = []
+                tiene_id = False
+                for nombre, tipo in columnas:
+                    identificador = sql.Identifier(nombre)
+                    if tipo in {
+                        "date",
+                        "timestamp without time zone",
+                        "timestamp with time zone",
+                    }:
+                        campos.append(
+                            sql.SQL("CAST({} AS text)").format(identificador)
+                        )
+                    else:
+                        campos.append(identificador)
+                    tiene_id = tiene_id or nombre == "id"
+
+                consulta = sql.SQL("SELECT {} FROM {}.{}").format(
+                    sql.SQL(", ").join(campos),
+                    sql.Identifier(esquema),
+                    sql.Identifier(tabla),
+                )
+                if tiene_id:
+                    consulta += sql.SQL(" ORDER BY {} ASC").format(
+                        sql.Identifier("id")
+                    )
+
+                tem_path_file = Path(final) / tabla
+                cur.execute(consulta)
                 filas = cur.fetchall()
                 with open(f'{tem_path_file}.csv', mode="w", newline="", encoding='utf-8') as doc_export:
                     writer = csv.writer(doc_export)
