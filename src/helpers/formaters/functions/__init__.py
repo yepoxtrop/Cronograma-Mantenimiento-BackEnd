@@ -5,6 +5,7 @@ if TYPE_CHECKING:
     from .format_activo import format_activo
     from .format_asignacion import format_asignacion
     from .format_estado_activo import format_estado_activo
+    from .format_estado_asignacion import format_estado_asignacion
     from .format_marca import format_marca
     from .format_modelo import format_modelo
     from .format_sede import format_sede
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from .format_software import format_software
     from .format_tipo_mantenimiento import format_tipo_mantenimiento
     from .format_tipo_componente import format_tipo_componente
+    from .format_tipo_puerto import format_tipo_puerto
     from .format_tipo_software import format_tipo_software
     from .format_velocidad import format_velocidad
     from .format_capacidad import format_capacidad
@@ -24,9 +26,11 @@ if TYPE_CHECKING:
     from .format_puestos_trabajo import format_puesto_trabajo
     from .format_tipo_genero import format_tipo_genero
     from .format_tipo_identificacion import format_tipo_identificacion
+    from .format_detalle_asignacion import format_detalle_asignacion
 
 __all__ = (
     "format_estado_activo",
+    "format_estado_asignacion",
     "format_tipo_activo",
     "format_activo",
     "format_marca",
@@ -42,16 +46,22 @@ __all__ = (
     "formater_persona",
     "format_tipo_mantenimiento",
     "format_tipo_componente",
+    "format_tipo_puerto",
     "format_tipo_software",
     "format_software",
     "format_velocidad",
     "format_capacidad",
     "format_instalaciones",
     "format_puesto_trabajo",
+    "format_detalle_asignacion",
 )
 
 _FUNCTION_MODULES = {
     "format_estado_activo": (".format_estado_activo", "format_estado_activo"),
+    "format_estado_asignacion": (
+        ".format_estado_asignacion",
+        "format_estado_asignacion",
+    ),
     "format_tipo_activo": (".format_tipo_activo", "format_tipo_activo"),
     "format_activo": (".format_activo", "format_activo"),
     "format_marca": (".format_marca", "format_marca"),
@@ -76,6 +86,10 @@ _FUNCTION_MODULES = {
         ".format_tipo_componente",
         "format_tipo_componente",
     ),
+    "format_tipo_puerto": (
+        ".format_tipo_puerto",
+        "format_tipo_puerto",
+    ),
     "format_tipo_software": (".format_tipo_software", "format_tipo_software"),
     "format_software": (".format_software", "format_software"),
     "format_velocidad": (".format_velocidad", "format_velocidad"),
@@ -84,6 +98,10 @@ _FUNCTION_MODULES = {
     "format_puesto_trabajo": (
         ".format_puestos_trabajo",
         "format_puesto_trabajo",
+    ),
+    "format_detalle_asignacion": (
+        ".format_detalle_asignacion",
+        "format_detalle_asignacion",
     ),
 }
 

@@ -109,7 +109,7 @@ class Activo(SchemaBase):
         descripcion: str | None = None,
         serial: str | None = None,
         placa: str,
-        sede_ref_id: int | None = None,
+        sede_id: int | None = None,
         estado_id: int,
         esVisible: bool,
         observacion: str | None = None,
@@ -133,7 +133,7 @@ class Activo(SchemaBase):
         self.descripcion = descripcion
         self.serial = serial
         self.placa = placa
-        self.sede_ref_id = sede_ref_id
+        self.sede_id = sede_id
         self.estado_id = estado_id
         self.esVisible = esVisible
         self.observacion = observacion

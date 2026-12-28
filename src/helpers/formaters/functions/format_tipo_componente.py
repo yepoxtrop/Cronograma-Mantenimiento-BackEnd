@@ -6,13 +6,15 @@ from ..classes.inventario_schema import TipoComponente
 
 def format_tipo_componente() -> list[TipoComponente]:
     nombres = (
-        "Procesador",
-        "Memoria RAM",
+        "CPU",
+        "RAM",
+        "GPU",
+        "NIC",
+        "Mother Board",
         "Almacenamiento SSD",
         "Almacenamiento HDD",
         "Tarjeta de video",
         "Fuente de poder",
-        "Tarjeta de red",
         "Ventilador",
         "Puerto LAN",
         "Puerto Fast Ethernet",
@@ -23,7 +25,7 @@ def format_tipo_componente() -> list[TipoComponente]:
         "Puerto USB",
         "Puerto VGA",
         "Puerto HDMI",
-        "Puerto DisplayPort",
+        "Puerto DisplayPort"
     )
     componentes = [
         TipoComponente(

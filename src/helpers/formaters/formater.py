@@ -5,6 +5,7 @@ from .functions import (
     format_activo,
     format_asignacion,
     format_estado_activo,
+    format_estado_asignacion,
     format_estado_mantenimiento,
     format_estado_civil,
     format_estado_rh,
@@ -19,7 +20,9 @@ from .functions import (
     format_tipo_identificacion,
     format_tipo_mantenimiento,
     format_tipo_software,
-    format_sede
+    format_tipo_puerto,
+    format_sede,
+    format_detalle_asignacion
 )
 from .functions.format_modelo import format_modelo
 
@@ -56,11 +59,12 @@ PERSONA = format_persona(
 #SEDES = format_sede(path=dict_files['sedes'])
 
 # Ajuste Inventario
-
 TIPO_ACTIVOS = format_tipo_activo(path=dict_files['tipos_activos'])
 ESTADO_ACTIVOS = format_estado_activo(path=dict_files['estados_activos'])
+ESTADO_ASIGNACIONES = format_estado_asignacion()
 TIPOS_COMPONENTES = format_tipo_componente()
 TIPOS_MANTENIMIENTO = format_tipo_mantenimiento()
+TIPOS_PUERTO = format_tipo_puerto()
 ESTADOS_MANTENIMIENTO = format_estado_mantenimiento()
 TIPOS_SOFTWARE = format_tipo_software()
 SOFTWARE = format_software(list_tipo_software=TIPOS_SOFTWARE)
@@ -75,4 +79,9 @@ ACTIVOS = format_activo(
     list_estados=ESTADO_ACTIVOS,
     list_tipos=TIPO_ACTIVOS,
 )
-ASIGNACIONES = format_asignacion(path=dict_files['asignaciones'], list_personas=PERSONA)
+ASIGNACIONES = format_asignacion(
+    path=dict_files['asignaciones'],
+    list_personas=PERSONA,
+    list_estado_asignacion=ESTADO_ASIGNACIONES,
+)
+DETALLE_ASIGNACIONES = format_detalle_asignacion(path=dict_files['detalles'])

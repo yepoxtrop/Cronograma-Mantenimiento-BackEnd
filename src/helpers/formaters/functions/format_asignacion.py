@@ -84,27 +84,42 @@ def format_tecnico(list_personas:list[Persona], nombre_deduccion:str|None) -> in
         
     return id_persona
 
-def format_asignacion(path: str, list_personas:list[Persona]) -> list[Asignacion]:
+def format_asignacion(path: str, list_personas:list[Persona], list_estado_asignacion:list=None) -> list[Asignacion]:
     
+    # Mapeo simple de estado del CSV a id de ESTADO_ASIGNACION
+    estado_por_defecto = 1  # ASIGNADO
+    estado_map = {}
+    if list_estado_asignacion:
+        for e in list_estado_asignacion:
+            nombre = e.nombre.upper().strip()
+            if nombre == "ASIGNADO":
+                estado_map["ACTIVO"] = e.id
+            elif nombre == "DESASIGNADO":
+                estado_map["INACTIVA"] = e.id
+            elif nombre == "PENDIENTE POR ACEPTACION":
+                estado_map["PENDIENTE"] = e.id
+
     asignaciones: list[Asignacion] = []
     with open(path, "r", encoding="utf-8-sig", newline="") as file:
         reader = csv.reader(file, delimiter=",")
-        for count, row in enumerate(reader, start=1):
+        for row in reader:
             
             if not row or not row[0].strip().isdigit():
                 continue
 
             fecha_asignacion = format_fecha(row[16])
+            estado_raw = row[2].strip().upper() if len(row) > 2 else ""
+            estado_asignacion_id = estado_map.get(estado_raw, estado_por_defecto)
 
             asignacion = Asignacion(
                 id=int(row[0]),
-                codigo=f'ASIG{count}',
+                codigo=f"ASIG{int(row[0])}",
                 fecha_asignacion=fecha_asignacion,
                 fecha_entrega=fecha_asignacion,
                 empleado_id=int(row[1]),
                 tecnico_id=format_tecnico(list_personas, row[12]),
                 sede_id=int(row[7]),
-                estado=True if row[2] == 'ACTIVO' else False,
+                estado_asignacion_id=estado_asignacion_id,
                 acta=row[14],
                 observacion=row[18].strip(),
                 CreadoEn=fecha_asignacion

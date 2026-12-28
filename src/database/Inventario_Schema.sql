@@ -5,15 +5,15 @@
    BY: Luis Sarmiento
 
    - Una sola base [Inventario_Core] con dos esquemas: [inventario] y
-     [gestion_humana]. Ejecutar primero Rh_Schema.sql (crea [gestion_humana]).
+     [gestion_humana]. Ejecutar primero Recursos_Humanos_Schema.sql (crea [gestion_humana]).
    - NO existen tablas de proyección: EMPLEADO_REF y SEDES_REF se eliminan.
    - Única relación entre esquemas: [inventario].[ASIGNACION].[empleado_id] ->
      [gestion_humana].[PERSONA].[Id].
-   - AREAS_SEDE es catálogo local sin sede; los IDs de sede se guardan como
-     INT sin FK (no hay referencia a la tabla SEDES_REF).
+   - AREAS_SEDE, INSTALACIONES y ASIGNACION tienen sede_id como FK hacia
+     [gestion_humana].[SEDE]([Id]).
    - Todas las tablas incluyen los campos de auditoría CreadoEn, CreadoPor,
      ActualizadoEn, ActualizadoPor, EliminadoEn, EliminadoPor, IpOrigen y
-     AgenteUsuario.
+     AgenteUsuario (en español, alineado con las clases Python).
    - TEXT del diagrama se implementa como VARCHAR(MAX) en SQL Server.
    - Ejecutar sobre una base NUEVA (CREATE TABLE sin IF NOT EXISTS).
    - Los INSERT de catálogos están en src/database/Insersts.sql.
@@ -64,7 +64,24 @@ CREATE TABLE [inventario].[TIPO_ACTIVO] (
 );
 GO
 
+-- Tipo de puerto del activo (USB, HDMI, Ethernet, etc.).
+CREATE TABLE [inventario].[TIPO_PUERTO] (
+    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_TIPO_PUERTO] PRIMARY KEY,
+    [nombre] VARCHAR(100) NOT NULL,
+    [observacion] VARCHAR(MAX) NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_TIPO_PUERTO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
+);
+GO
+
 -- Estado operativo del activo (disponible, asignado, en mantenimiento, etc.).
+
 CREATE TABLE [inventario].[ESTADO_ACTIVO] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ESTADO_ACTIVO] PRIMARY KEY,
     [estado_activo] VARCHAR(100) NOT NULL,
@@ -132,7 +149,24 @@ CREATE TABLE [inventario].[VELOCIDAD] (
 );
 GO
 
+-- Puertos del activo (relación activo <- tipo de puerto).
+CREATE TABLE [inventario].[DETALLE_PUERTO] (
+    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_DETALLE_PUERTO] PRIMARY KEY,
+    [activo_id] INT NOT NULL,
+    [tipo_puerto_id] INT NOT NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_DETALLE_PUERTO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
+);
+GO
+
 -- Capacidad continua expressada como valor + unidad (RAM, disco, USB).
+
 CREATE TABLE [inventario].[CAPACIDAD] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CAPACIDAD] PRIMARY KEY,
     [valor] DECIMAL(12,2) NOT NULL,
@@ -214,13 +248,12 @@ CREATE TABLE [inventario].[ESTADO_MANTENIMIENTO] (
 GO
 
 -- Usuario de la aplicación de inventario.
-CREATE TABLE [inventario].[USUARIO_APP] (
-    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_USUARIO_APP] PRIMARY KEY,
-    [usuario] VARCHAR(100) NOT NULL,
-    [email] VARCHAR(150) NULL,
-    [rol] VARCHAR(30) NOT NULL,
-    [activo] BIT NOT NULL CONSTRAINT [DF_USUARIO_APP_activo] DEFAULT (1),
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_USUARIO_APP_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+-- Estado de una asignacion (Pendiente, Entregada, Devuelta, Cancelada, etc.).
+CREATE TABLE [inventario].[ESTADO_ASIGNACION] (
+    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ESTADO_ASIGNACION] PRIMARY KEY,
+    [nombre] VARCHAR(50) NOT NULL,
+    [observacion] VARCHAR(MAX) NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_ESTADO_ASIGNACION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
     [ActualizadoEn] DATETIME2 NULL,
     [ActualizadoPor] INT NULL,
@@ -231,10 +264,34 @@ CREATE TABLE [inventario].[USUARIO_APP] (
 );
 GO
 
+CREATE TABLE [inventario].[usuario] (
+    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_usuario] PRIMARY KEY,
+    [usuario] VARCHAR(100) NOT NULL,
+    [email] VARCHAR(150) NULL,
+    [rol] VARCHAR(30) NOT NULL,
+    [activo] BIT NOT NULL CONSTRAINT [DF_usuario_activo] DEFAULT (1),
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_usuario_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL,
+    [id_persona] INT NULL
+);
+GO
+
+ALTER TABLE [inventario].[usuario] ADD CONSTRAINT [FK_usuario_id_persona] FOREIGN KEY ([id_persona]) REFERENCES [gestion_humana].[PERSONA]([Id]);
+GO
+CREATE INDEX [IX_usuario_id_persona] ON [inventario].[usuario] ([id_persona]);
+GO
+
 -- Área organizacional; agrupa puestos de trabajo.
 CREATE TABLE [inventario].[AREAS_SEDE] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_AREAS_SEDE] PRIMARY KEY,
-    [area_se] VARCHAR(150) NOT NULL,
+    [area_sede] VARCHAR(150) NOT NULL,
+    [sede_id] INT NULL,
     [observacion] VARCHAR(MAX) NULL,
     [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_AREAS_SEDE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
@@ -247,11 +304,32 @@ CREATE TABLE [inventario].[AREAS_SEDE] (
 );
 GO
 
+-- Instalaciones / sedes físicas de la empresa.
+CREATE TABLE [inventario].[INSTALACIONES] (
+    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_INSTALACIONES] PRIMARY KEY,
+    [instalacion] VARCHAR(150) NOT NULL,
+    [sede_id] INT NULL,
+    [descripcion] VARCHAR(MAX) NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_INSTALACIONES_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
+);
+GO
+
 -- Puesto de trabajo definido dentro de un área/sede.
+
 CREATE TABLE [inventario].[PUESTOS_TRABAJO] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_PUESTOS_TRABAJO] PRIMARY KEY,
     [puesto] VARCHAR(150) NOT NULL,
-    [area_sede_id] INT NOT NULL,
+    [numero_puesto] INT NOT NULL,
+    [instalacion_sede_id] INT NOT NULL,
+    [ip_fija] BIT NOT NULL CONSTRAINT [DF_PUESTOS_TRABAJO_ip_fija] DEFAULT (1),
+    [direccion_ip_puesto] VARCHAR(45) NULL,
     [observacion] VARCHAR(MAX) NULL,
     [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_PUESTOS_TRABAJO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
@@ -282,140 +360,6 @@ CREATE TABLE [inventario].[ACTIVO] (
     [vida_util_meses] INT NULL,
     [garantia_fin] DATE NULL,
     [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_ACTIVO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de computadores (desktop, laptop, servidor).
-CREATE TABLE [inventario].[COMPUTADOR] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_COMPUTADOR] PRIMARY KEY,
-    [direccion_ip] VARCHAR(45) NULL,
-    [desktop_name] VARCHAR(150) NULL,
-    [es_dominio] BIT NULL,
-    [sistema_operativo] VARCHAR(100) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_COMPUTADOR_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de routers.
-CREATE TABLE [inventario].[ROUTER] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_ROUTER] PRIMARY KEY,
-    [firmware] VARCHAR(100) NULL,
-    [tipo_wan] VARCHAR(100) NULL,
-    [numero_puertos] INT NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_ROUTER_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de switches.
-CREATE TABLE [inventario].[SWITCH] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_SWITCH] PRIMARY KEY,
-    [firmware] VARCHAR(100) NULL,
-    [gestionable] BIT NULL,
-    [numero_puertos] INT NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_SWITCH_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de firewalls.
-CREATE TABLE [inventario].[FIREWALL] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_FIREWALL] PRIMARY KEY,
-    [firmware] VARCHAR(100) NULL,
-    [tipo_wan] VARCHAR(100) NULL,
-    [licencia] VARCHAR(100) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_FIREWALL_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de teclados.
-CREATE TABLE [inventario].[TECLADO] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_TECLADO] PRIMARY KEY,
-    [entrada_tipo] VARCHAR(50) NULL,
-    [tipo_teclado] VARCHAR(50) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_TECLADO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de mice/ratones.
-CREATE TABLE [inventario].[MOUSE] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_MOUSE] PRIMARY KEY,
-    [tipo_mouse] VARCHAR(50) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_MOUSE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de monitores.
-CREATE TABLE [inventario].[MONITOR] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_MONITOR] PRIMARY KEY,
-    [frecuencia_hz] DECIMAL(6,2) NULL,
-    [tamano_pulgadas] DECIMAL(5,2) NULL,
-    [resolucion] VARCHAR(50) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_MONITOR_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Datos propios de dispositivos USB independientes.
-CREATE TABLE [inventario].[USB] (
-    [activo_id] INT NOT NULL CONSTRAINT [PK_USB] PRIMARY KEY,
-    [tipo_usb] VARCHAR(50) NULL,
-    [velocidad_id] INT NULL,
-    [capacidad_id] INT NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_USB_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
     [ActualizadoEn] DATETIME2 NULL,
     [ActualizadoPor] INT NULL,
@@ -466,61 +410,18 @@ CREATE TABLE [inventario].[SOFTWARE] (
 );
 GO
 
--- Componentes de harware con los que se componen los activos
-CREATE TABLE [inventario].[COMPOSICION_HW] (
-    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_COMPOSICION_HW] PRIMARY KEY,
-    [activo_id] INT NOT NULL,
-    [componente_id] INT NOT NULL,
-    [cantidad] INT NOT NULL CONSTRAINT [DF_COMPOSICION_HW_cantidad] DEFAULT (1),
-    [ubicacion] VARCHAR(100) NULL,
-    [serial_componente] VARCHAR(100) NULL,
-    [fecha_instalacion] DATE NULL,
-    [observacion] VARCHAR(MAX) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_COMPOSICION_HW_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
--- Componentes de software con los que se componen los activos
-CREATE TABLE [inventario].[COMPOSICION_SW] (
-    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_COMPOSICION_SW] PRIMARY KEY,
-    [activo_id] INT NOT NULL,
-    [software_id] INT NOT NULL,
-    [version_instalada] VARCHAR(50) NULL,
-    [licencia] VARCHAR(150) NULL,
-    [ruta_instalador] VARCHAR(MAX) NULL,
-    [fecha_instalacion] DATE NULL,
-    [observacion] VARCHAR(MAX) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_COMPOSICION_SW_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
 -- Entrega de activos a una persona de gestion_humana.
 CREATE TABLE [inventario].[ASIGNACION] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ASIGNACION] PRIMARY KEY,
-    [codigo] VARCHAR(30) NOT NULL, -- eliminar
+    [codigo] VARCHAR(30) NOT NULL,
     [fecha_asignacion] DATETIME2 NOT NULL CONSTRAINT [DF_ASIGNACION_fecha_asignacion] DEFAULT (SYSUTCDATETIME()),
+    [fecha_entrega] DATETIME2 NULL,
     [fecha_aceptacion] DATETIME2 NULL,
     [acta] VARCHAR(150) NULL,
     [empleado_id] INT NOT NULL,
-    [sede_id] INT NULL,
-    [cedula_empleado] VARCHAR(30) NOT NULL, -- eliminar
-    [tipo_asginacion_id] INT NOT NULL DEFAULT 1, -- nuevo campo, crear tabla 1,'Asignacion';2,'Prestamo';3,'Venta'
-    [tecnico_id] INT NULL,
-    [estado] VARCHAR(30) NOT NULL CONSTRAINT [DF_ASIGNACION_estado] DEFAULT ('Pendiente'),
+    [sede_id] INT NOT NULL,
+    [tecnico_id] INT NOT NULL,
+    [estado_asignacion_id] INT NOT NULL,
     [observacion] VARCHAR(MAX) NULL,
     [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_ASIGNACION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
@@ -554,6 +455,9 @@ CREATE TABLE [inventario].[DETALLE_ASIGNACION] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_DETALLE_ASIGNACION] PRIMARY KEY,
     [activo_id] INT NOT NULL,
     [asignacion_id] INT NOT NULL,
+    [estado] BIT NOT NULL CONSTRAINT [DF_DETALLE_ASIGNACION_estado] DEFAULT (1),
+    [fecha_devolucion] DATETIME2 NULL,
+    [observacion_devolucion] VARCHAR(MAX) NULL,
     [observacion] VARCHAR(MAX) NULL,
     [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_DETALLE_ASIGNACION_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
@@ -569,8 +473,10 @@ GO
 -- Activos asignados por puesto de trabajo
 CREATE TABLE [inventario].[DETALLE_PUESTOS_TRABAJO] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_DETALLE_PUESTOS_TRABAJO] PRIMARY KEY,
-    [puesto_id] INT NOT NULL,
+    [puesto_trabajo_id] INT NOT NULL,
     [activo_id] INT NOT NULL,
+    [fecha_asignacion_puesto] DATETIME2 NULL,
+    [fecha_devolucion_puesto] DATETIME2 NULL,
     [observacion] VARCHAR(MAX) NULL,
     [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_DETALLE_PUESTOS_TRABAJO_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
@@ -630,34 +536,38 @@ GO
    --------------------------------------------------------------------- */
 ALTER TABLE [inventario].[MODELO_ACTIVO] ADD CONSTRAINT [FK_MODELO_ACTIVO_marca_id] FOREIGN KEY ([marca_id]) REFERENCES [inventario].[MARCA_ACTIVO]([id]);
 GO
-ALTER TABLE [inventario].[PUESTOS_TRABAJO] ADD CONSTRAINT [FK_PUESTOS_TRABAJO_area_sede_id] FOREIGN KEY ([area_sede_id]) REFERENCES [inventario].[AREAS_SEDE]([id]);
+ALTER TABLE [inventario].[PUESTOS_TRABAJO] ADD CONSTRAINT [FK_PUESTOS_TRABAJO_instalacion_sede_id] FOREIGN KEY ([instalacion_sede_id]) REFERENCES [inventario].[INSTALACIONES]([id]);
 GO
+ALTER TABLE [inventario].[AREAS_SEDE] ADD CONSTRAINT [FK_AREAS_SEDE_sede_id] FOREIGN KEY ([sede_id]) REFERENCES [gestion_humana].[SEDE]([Id]);
+GO
+ALTER TABLE [inventario].[INSTALACIONES] ADD CONSTRAINT [FK_INSTALACIONES_sede_id] FOREIGN KEY ([sede_id]) REFERENCES [gestion_humana].[SEDE]([Id]);
+GO
+
+ALTER TABLE [inventario].[DETALLE_PUERTO] ADD CONSTRAINT [FK_DETALLE_PUERTO_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]);
+GO
+ALTER TABLE [inventario].[DETALLE_PUERTO] ADD CONSTRAINT [FK_DETALLE_PUERTO_tipo_puerto_id] FOREIGN KEY ([tipo_puerto_id]) REFERENCES [inventario].[TIPO_PUERTO]([id]);
+GO
+
 ALTER TABLE [inventario].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_tipo_id] FOREIGN KEY ([tipo_id]) REFERENCES [inventario].[TIPO_ACTIVO]([id]);
 GO
 ALTER TABLE [inventario].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_modelo_id] FOREIGN KEY ([modelo_id]) REFERENCES [inventario].[MODELO_ACTIVO]([id]);
 GO
 ALTER TABLE [inventario].[ACTIVO] ADD CONSTRAINT [FK_ACTIVO_estado_id] FOREIGN KEY ([estado_id]) REFERENCES [inventario].[ESTADO_ACTIVO]([id]);
 GO
-ALTER TABLE [inventario].[COMPUTADOR] ADD CONSTRAINT [FK_COMPUTADOR_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [inventario].[ASIGNACION] ADD CONSTRAINT [FK_ASIGNACION_tecnico_id] FOREIGN KEY ([tecnico_id]) REFERENCES [inventario].[usuario]([id]);
 GO
-ALTER TABLE [inventario].[ROUTER] ADD CONSTRAINT [FK_ROUTER_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [inventario].[MANTENIMIENTO] ADD CONSTRAINT [FK_MANTENIMIENTO_tecnico_asignador_id] FOREIGN KEY ([tecnico_asignador_id]) REFERENCES [inventario].[usuario]([id]);
 GO
-ALTER TABLE [inventario].[SWITCH] ADD CONSTRAINT [FK_SWITCH_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE [inventario].[MANTENIMIENTO] ADD CONSTRAINT [FK_MANTENIMIENTO_tecnico_responsable_id] FOREIGN KEY ([tecnico_responsable_id]) REFERENCES [inventario].[usuario]([id]);
 GO
-ALTER TABLE [inventario].[FIREWALL] ADD CONSTRAINT [FK_FIREWALL_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE INDEX [IX_ASIGNACION_tecnico_id] ON [inventario].[ASIGNACION] ([tecnico_id]);
 GO
-ALTER TABLE [inventario].[TECLADO] ADD CONSTRAINT [FK_TECLADO_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX [IX_MANTENIMIENTO_tecnico_asignador_id] ON [inventario].[MANTENIMIENTO] ([tecnico_asignador_id]);
 GO
-ALTER TABLE [inventario].[MOUSE] ADD CONSTRAINT [FK_MOUSE_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX [IX_MANTENIMIENTO_tecnico_responsable_id] ON [inventario].[MANTENIMIENTO] ([tecnico_responsable_id]);
 GO
-ALTER TABLE [inventario].[MONITOR] ADD CONSTRAINT [FK_MONITOR_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-GO
-ALTER TABLE [inventario].[USB] ADD CONSTRAINT [FK_USB_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-GO
-ALTER TABLE [inventario].[USB] ADD CONSTRAINT [FK_USB_velocidad_id] FOREIGN KEY ([velocidad_id]) REFERENCES [inventario].[VELOCIDAD]([id]);
-GO
-ALTER TABLE [inventario].[USB] ADD CONSTRAINT [FK_USB_capacidad_id] FOREIGN KEY ([capacidad_id]) REFERENCES [inventario].[CAPACIDAD]([id]);
-GO
+
 ALTER TABLE [inventario].[COMPONENTE] ADD CONSTRAINT [FK_COMPONENTE_tipo_componente_id] FOREIGN KEY ([tipo_componente_id]) REFERENCES [inventario].[TIPO_COMPONENTE]([id]);
 GO
 ALTER TABLE [inventario].[COMPONENTE] ADD CONSTRAINT [FK_COMPONENTE_marca_id] FOREIGN KEY ([marca_id]) REFERENCES [inventario].[MARCA_ACTIVO]([id]);
@@ -668,33 +578,24 @@ ALTER TABLE [inventario].[COMPONENTE] ADD CONSTRAINT [FK_COMPONENTE_capacidad_id
 GO
 ALTER TABLE [inventario].[SOFTWARE] ADD CONSTRAINT [FK_SOFTWARE_tipo_software_id] FOREIGN KEY ([tipo_software_id]) REFERENCES [inventario].[TIPO_SOFTWARE]([id]);
 GO
-ALTER TABLE [inventario].[COMPOSICION_HW] ADD CONSTRAINT [FK_COMPOSICION_HW_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-GO
-ALTER TABLE [inventario].[COMPOSICION_HW] ADD CONSTRAINT [FK_COMPOSICION_HW_componente_id] FOREIGN KEY ([componente_id]) REFERENCES [inventario].[COMPONENTE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-GO
-ALTER TABLE [inventario].[COMPOSICION_SW] ADD CONSTRAINT [FK_COMPOSICION_SW_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-GO
-ALTER TABLE [inventario].[COMPOSICION_SW] ADD CONSTRAINT [FK_COMPOSICION_SW_software_id] FOREIGN KEY ([software_id]) REFERENCES [inventario].[SOFTWARE]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-GO
 ALTER TABLE [inventario].[ASIGNACION] ADD CONSTRAINT [FK_ASIGNACION_empleado_id] FOREIGN KEY ([empleado_id]) REFERENCES [gestion_humana].[PERSONA]([Id]);
 GO
-ALTER TABLE [inventario].[ASIGNACION] ADD CONSTRAINT [FK_ASIGNACION_tecnico_id] FOREIGN KEY ([tecnico_id]) REFERENCES [inventario].[USUARIO_APP]([id]);
+ALTER TABLE [inventario].[ASIGNACION] ADD CONSTRAINT [FK_ASIGNACION_sede_id] FOREIGN KEY ([sede_id]) REFERENCES [gestion_humana].[SEDE]([Id]);
 GO
+ALTER TABLE [inventario].[ASIGNACION] ADD CONSTRAINT [FK_ASIGNACION_estado_asignacion_id] FOREIGN KEY ([estado_asignacion_id]) REFERENCES [inventario].[ESTADO_ASIGNACION]([id]);
+GO
+
 ALTER TABLE [inventario].[DIRECCION_ASIGNACION] ADD CONSTRAINT [FK_DIRECCION_ASIGNACION_asignacion_id] FOREIGN KEY ([asignacion_id]) REFERENCES [inventario].[ASIGNACION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 GO
 ALTER TABLE [inventario].[DETALLE_ASIGNACION] ADD CONSTRAINT [FK_DETALLE_ASIGNACION_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]);
 GO
 ALTER TABLE [inventario].[DETALLE_ASIGNACION] ADD CONSTRAINT [FK_DETALLE_ASIGNACION_asignacion_id] FOREIGN KEY ([asignacion_id]) REFERENCES [inventario].[ASIGNACION]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
 GO
-ALTER TABLE [inventario].[DETALLE_PUESTOS_TRABAJO] ADD CONSTRAINT [FK_DETALLE_PUESTOS_TRABAJO_puesto_id] FOREIGN KEY ([puesto_id]) REFERENCES [inventario].[PUESTOS_TRABAJO]([id]) ON DELETE CASCADE ON UPDATE CASCADE;
-GO
 ALTER TABLE [inventario].[DETALLE_PUESTOS_TRABAJO] ADD CONSTRAINT [FK_DETALLE_PUESTOS_TRABAJO_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]);
 GO
+ALTER TABLE [inventario].[DETALLE_PUESTOS_TRABAJO] ADD CONSTRAINT [FK_DETALLE_PUESTOS_TRABAJO_puesto_trabajo_id] FOREIGN KEY ([puesto_trabajo_id]) REFERENCES [inventario].[PUESTOS_TRABAJO]([id]);
+GO
 ALTER TABLE [inventario].[MANTENIMIENTO] ADD CONSTRAINT [FK_MANTENIMIENTO_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]);
-GO
-ALTER TABLE [inventario].[MANTENIMIENTO] ADD CONSTRAINT [FK_MANTENIMIENTO_tecnico_asignador_id] FOREIGN KEY ([tecnico_asignador_id]) REFERENCES [inventario].[USUARIO_APP]([id]);
-GO
-ALTER TABLE [inventario].[MANTENIMIENTO] ADD CONSTRAINT [FK_MANTENIMIENTO_tecnico_responsable_id] FOREIGN KEY ([tecnico_responsable_id]) REFERENCES [inventario].[USUARIO_APP]([id]);
 GO
 ALTER TABLE [inventario].[MANTENIMIENTO] ADD CONSTRAINT [FK_MANTENIMIENTO_tipo_mantenimiento_id] FOREIGN KEY ([tipo_mantenimiento_id]) REFERENCES [inventario].[TIPO_MANTENIMIENTO]([id]);
 GO
@@ -706,6 +607,13 @@ GO
 /* ---------------------------------------------------------------------
     UNIQUE, CHECK E ÍNDICES
    --------------------------------------------------------------------- */
+ALTER TABLE [inventario].[TIPO_PUERTO] ADD CONSTRAINT [UQ_TIPO_PUERTO_nombre] UNIQUE ([nombre]);
+GO
+ALTER TABLE [inventario].[ESTADO_ASIGNACION] ADD CONSTRAINT [UQ_ESTADO_ASIGNACION_nombre] UNIQUE ([nombre]);
+GO
+ALTER TABLE [inventario].[INSTALACIONES] ADD CONSTRAINT [UQ_INSTALACIONES_instalacion] UNIQUE ([instalacion]);
+GO
+
 ALTER TABLE [inventario].[TIPO_ACTIVO] ADD CONSTRAINT [UQ_TIPO_ACTIVO_tipo_activo] UNIQUE ([tipo_activo]);
 GO
 ALTER TABLE [inventario].[ESTADO_ACTIVO] ADD CONSTRAINT [UQ_ESTADO_ACTIVO_estado_activo] UNIQUE ([estado_activo]);
@@ -726,11 +634,9 @@ ALTER TABLE [inventario].[TIPO_MANTENIMIENTO] ADD CONSTRAINT [UQ_TIPO_MANTENIMIE
 GO
 ALTER TABLE [inventario].[ESTADO_MANTENIMIENTO] ADD CONSTRAINT [UQ_ESTADO_MANTENIMIENTO_estado_mantenimiento] UNIQUE ([estado_mantenimiento]);
 GO
-ALTER TABLE [inventario].[USUARIO_APP] ADD CONSTRAINT [UQ_USUARIO_APP_usuario] UNIQUE ([usuario]);
+ALTER TABLE [inventario].[AREAS_SEDE] ADD CONSTRAINT [UQ_AREAS_SEDE_area_sede] UNIQUE ([area_se]);
 GO
-ALTER TABLE [inventario].[AREAS_SEDE] ADD CONSTRAINT [UQ_AREAS_SEDE_area_se] UNIQUE ([area_se]);
-GO
-ALTER TABLE [inventario].[PUESTOS_TRABAJO] ADD CONSTRAINT [UQ_PUESTOS_TRABAJO_1] UNIQUE ([puesto], [area_sede_id]);
+ALTER TABLE [inventario].[PUESTOS_TRABAJO] ADD CONSTRAINT [UQ_PUESTOS_TRABAJO_puesto_instalacion] UNIQUE ([puesto], [instalacion_sede_id]);
 GO
 CREATE UNIQUE INDEX [UQ_ACTIVO_serial] ON [inventario].[ACTIVO] ([serial]) WHERE [serial] IS NOT NULL;
 GO
@@ -744,25 +650,13 @@ CREATE INDEX [IX_COMPONENTE_tipo_componente_id] ON [inventario].[COMPONENTE] ([t
 GO
 CREATE UNIQUE INDEX [UQ_SOFTWARE_1] ON [inventario].[SOFTWARE] ([nombre], [version]) WHERE [version] IS NOT NULL;
 GO
-CREATE UNIQUE INDEX [UQ_COMPOSICION_HW_1] ON [inventario].[COMPOSICION_HW] ([activo_id], [componente_id], [ubicacion]) WHERE [ubicacion] IS NOT NULL;
-GO
-CREATE INDEX [IX_COMPOSICION_HW_activo_id] ON [inventario].[COMPOSICION_HW] ([activo_id]);
-GO
-CREATE INDEX [IX_COMPOSICION_HW_componente_id] ON [inventario].[COMPOSICION_HW] ([componente_id]);
-GO
-ALTER TABLE [inventario].[COMPOSICION_SW] ADD CONSTRAINT [UQ_COMPOSICION_SW_1] UNIQUE ([activo_id], [software_id]);
-GO
-CREATE INDEX [IX_COMPOSICION_SW_activo_id] ON [inventario].[COMPOSICION_SW] ([activo_id]);
-GO
-CREATE INDEX [IX_COMPOSICION_SW_software_id] ON [inventario].[COMPOSICION_SW] ([software_id]);
-GO
 ALTER TABLE [inventario].[ASIGNACION] ADD CONSTRAINT [UQ_ASIGNACION_codigo] UNIQUE ([codigo]);
 GO
 CREATE INDEX [IX_ASIGNACION_empleado_id] ON [inventario].[ASIGNACION] ([empleado_id]);
 GO
 CREATE INDEX [IX_ASIGNACION_fecha_asignacion] ON [inventario].[ASIGNACION] ([fecha_asignacion]);
 GO
-CREATE INDEX [IX_ASIGNACION_estado] ON [inventario].[ASIGNACION] ([estado]);
+CREATE INDEX [IX_ASIGNACION_estado_asignacion_id] ON [inventario].[ASIGNACION] ([estado_asignacion_id]);
 GO
 CREATE INDEX [IX_DIRECCION_ASIGNACION_asignacion_id] ON [inventario].[DIRECCION_ASIGNACION] ([asignacion_id]);
 GO
@@ -772,9 +666,9 @@ CREATE INDEX [IX_DETALLE_ASIGNACION_asignacion_id] ON [inventario].[DETALLE_ASIG
 GO
 CREATE INDEX [IX_DETALLE_ASIGNACION_activo_id] ON [inventario].[DETALLE_ASIGNACION] ([activo_id]);
 GO
-ALTER TABLE [inventario].[DETALLE_PUESTOS_TRABAJO] ADD CONSTRAINT [UQ_DETALLE_PUESTOS_TRABAJO_1] UNIQUE ([puesto_id], [activo_id]);
+ALTER TABLE [inventario].[DETALLE_PUESTOS_TRABAJO] ADD CONSTRAINT [UQ_DETALLE_PUESTOS_TRABAJO_1] UNIQUE ([puesto_trabajo_id], [activo_id]);
 GO
-CREATE INDEX [IX_DETALLE_PUESTOS_TRABAJO_puesto_id] ON [inventario].[DETALLE_PUESTOS_TRABAJO] ([puesto_id]);
+CREATE INDEX [IX_DETALLE_PUESTOS_TRABAJO_puesto_trabajo_id] ON [inventario].[DETALLE_PUESTOS_TRABAJO] ([puesto_trabajo_id]);
 GO
 CREATE INDEX [IX_DETALLE_PUESTOS_TRABAJO_activo_id] ON [inventario].[DETALLE_PUESTOS_TRABAJO] ([activo_id]);
 GO
@@ -790,13 +684,9 @@ GO
 /* ---------------------------------------------------------------------
     ÍNDICES DE APOYO A CLAVES FORÁNEAS
    --------------------------------------------------------------------- */
-CREATE INDEX [IX_PUESTOS_TRABAJO_area_sede_id] ON [inventario].[PUESTOS_TRABAJO] ([area_sede_id]);
+CREATE INDEX [IX_PUESTOS_TRABAJO_instalacion_sede_id] ON [inventario].[PUESTOS_TRABAJO] ([instalacion_sede_id]);
 GO
 CREATE INDEX [IX_ACTIVO_modelo_id] ON [inventario].[ACTIVO] ([modelo_id]);
-GO
-CREATE INDEX [IX_USB_velocidad_id] ON [inventario].[USB] ([velocidad_id]);
-GO
-CREATE INDEX [IX_USB_capacidad_id] ON [inventario].[USB] ([capacidad_id]);
 GO
 CREATE INDEX [IX_COMPONENTE_marca_id] ON [inventario].[COMPONENTE] ([marca_id]);
 GO
@@ -806,12 +696,20 @@ CREATE INDEX [IX_COMPONENTE_capacidad_id] ON [inventario].[COMPONENTE] ([capacid
 GO
 CREATE INDEX [IX_SOFTWARE_tipo_software_id] ON [inventario].[SOFTWARE] ([tipo_software_id]);
 GO
-CREATE INDEX [IX_ASIGNACION_tecnico_id] ON [inventario].[ASIGNACION] ([tecnico_id]);
+CREATE INDEX [IX_AREAS_SEDE_sede_id] ON [inventario].[AREAS_SEDE] ([sede_id]);
 GO
-CREATE INDEX [IX_MANTENIMIENTO_tecnico_asignador_id] ON [inventario].[MANTENIMIENTO] ([tecnico_asignador_id]);
+CREATE INDEX [IX_INSTALACIONES_sede_id] ON [inventario].[INSTALACIONES] ([sede_id]);
 GO
-CREATE INDEX [IX_MANTENIMIENTO_tecnico_responsable_id] ON [inventario].[MANTENIMIENTO] ([tecnico_responsable_id]);
+CREATE INDEX [IX_ASIGNACION_sede_id] ON [inventario].[ASIGNACION] ([sede_id]);
 GO
+
+CREATE INDEX [IX_TIPO_PUERTO_nombre] ON [inventario].[TIPO_PUERTO] ([nombre]);
+GO
+CREATE INDEX [IX_DETALLE_PUERTO_activo_id] ON [inventario].[DETALLE_PUERTO] ([activo_id]);
+GO
+CREATE INDEX [IX_DETALLE_PUERTO_tipo_puerto_id] ON [inventario].[DETALLE_PUERTO] ([tipo_puerto_id]);
+GO
+
 CREATE INDEX [IX_MANTENIMIENTO_tipo_mantenimiento_id] ON [inventario].[MANTENIMIENTO] ([tipo_mantenimiento_id]);
 GO
 
@@ -832,21 +730,6 @@ ALTER TABLE [inventario].[CAPACIDAD] ADD CONSTRAINT [CK_CAPACIDAD_VALOR]
 GO
 ALTER TABLE [inventario].[VELOCIDAD] ADD CONSTRAINT [CK_VELOCIDAD_VALOR_ESTANDAR]
     CHECK ([valor_estandar] IS NULL OR [valor_estandar] >= 0);
-GO
-ALTER TABLE [inventario].[COMPOSICION_HW] ADD CONSTRAINT [CK_COMPOSICION_HW_CANTIDAD]
-    CHECK ([cantidad] > 0);
-GO
-ALTER TABLE [inventario].[ROUTER] ADD CONSTRAINT [CK_ROUTER_NUMERO_PUERTOS]
-    CHECK ([numero_puertos] IS NULL OR [numero_puertos] > 0);
-GO
-ALTER TABLE [inventario].[SWITCH] ADD CONSTRAINT [CK_SWITCH_NUMERO_PUERTOS]
-    CHECK ([numero_puertos] IS NULL OR [numero_puertos] > 0);
-GO
-ALTER TABLE [inventario].[MONITOR] ADD CONSTRAINT [CK_MONITOR_FRECUENCIA]
-    CHECK ([frecuencia_hz] IS NULL OR [frecuencia_hz] > 0);
-GO
-ALTER TABLE [inventario].[MONITOR] ADD CONSTRAINT [CK_MONITOR_TAMANO]
-    CHECK ([tamano_pulgadas] IS NULL OR [tamano_pulgadas] > 0);
 GO
 ALTER TABLE [inventario].[MANTENIMIENTO] ADD CONSTRAINT [CK_MANTENIMIENTO_FECHAS]
     CHECK ([fecha_realizacion] IS NULL OR [fecha_programacion] IS NULL

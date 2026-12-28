@@ -1,6 +1,6 @@
 /* ======================================================================
    Inventario_Core - DDL SQL Server (T-SQL) - Esquema de RH
-   ARCHIVO: src/database/Rh_Schema.sql
+   ARCHIVO: src/database/Recursos_Humanos_Schema.sql
    FUENTE: src/database/references/script_rh.sql (RRHH_Core)
    DATE: 2026-12-10
    BY: Luis Sarmiento
@@ -12,9 +12,12 @@
      EliminadoPor, IpOrigen y AgenteUsuario.
    - Una sola base [Inventario_Core] con dos esquemas: [gestion_humana] e
      [inventario]. No hay tablas de proyección (EMPLEADO_REF / SEDES_REF).
-   - Ejecutar este archivo antes que Inventario_Schema.sql: la única relación
-     entre esquemas es [inventario].[ASIGNACION].[empleado_id] ->
-     [gestion_humana].[PERSONA].[Id].
+    - Ejecutar este archivo antes que Inventario_Schema.sql: las relaciones
+      entre esquemas son:
+        [inventario].[ASIGNACION].[empleado_id] -> [gestion_humana].[PERSONA].[Id]
+        [inventario].[ASIGNACION].[sede_id] -> [gestion_humana].[SEDE].[Id]
+        [inventario].[INSTALACIONES].[sede_id] -> [gestion_humana].[SEDE].[Id]
+        [inventario].[AREAS_SEDE].[sede_id] -> [gestion_humana].[SEDE].[Id]
    - Ejecutar sobre una base NUEVA (CREATE TABLE sin IF NOT EXISTS).
    - Los INSERT de catálogos no forman parte de este archivo.
    ====================================================================== */

@@ -10,6 +10,9 @@ class DetalleAsignacion(SchemaBase):
         activo_id: int,
         asignacion_id: int,
         observacion: str | None = None,
+        estado: bool = True,
+        fecha_devolucion: datetime | None = None,
+        observacion_devolucion: str | None = None, 
         CreadoEn: datetime,
         CreadoPor: int | None = None,
         ActualizadoEn: datetime | None = None,
@@ -23,6 +26,9 @@ class DetalleAsignacion(SchemaBase):
         self.activo_id = activo_id
         self.asignacion_id = asignacion_id
         self.observacion = observacion
+        self.estado = estado
+        self.fecha_devolucion = fecha_devolucion
+        self.observacion_devolucion = observacion_devolucion
         self.CreadoEn = CreadoEn
         self.CreadoPor = CreadoPor
         self.ActualizadoEn = ActualizadoEn

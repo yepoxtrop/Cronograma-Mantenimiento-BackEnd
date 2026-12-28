@@ -2,13 +2,15 @@ from datetime import datetime
 from ..schema_base import SchemaBase
 
 
-class DetallePuestosTrabajo(SchemaBase):
+class DetallePuestoTrabajo(SchemaBase):
     def __init__(
         self,
         *,
         id: int | None = None,
-        puesto_id: int,
+        puesto_trabajo_id: int,
         activo_id: int,
+        fecha_asignacion_puesto: datetime | None = None,
+        fecha_devolucion_puesto: datetime | None = None,
         observacion: str | None = None,
         CreadoEn: datetime,
         CreadoPor: int | None = None,
@@ -20,8 +22,10 @@ class DetallePuestosTrabajo(SchemaBase):
         AgenteUsuario: str | None = None,
     ) -> None:
         self.id = id
-        self.puesto_id = puesto_id
+        self.puesto_trabajo_id = puesto_trabajo_id
         self.activo_id = activo_id
+        self.fecha_asignacion_puesto = fecha_asignacion_puesto
+        self.fecha_devolucion_puesto = fecha_devolucion_puesto
         self.observacion = observacion
         self.CreadoEn = CreadoEn
         self.CreadoPor = CreadoPor
