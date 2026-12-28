@@ -79,7 +79,7 @@ ACTIVOS = format_activo(
     list_estados=ESTADO_ACTIVOS,
     list_tipos=TIPO_ACTIVOS,
 )
-ASIGNACIONES = format_asignacion(
+ASIGNACIONES = format_asignacion( 
     path=dict_files['asignaciones'],
     list_personas=PERSONA,
     list_estado_asignacion=ESTADO_ASIGNACIONES,
