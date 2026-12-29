@@ -37,6 +37,8 @@ if TYPE_CHECKING:
     from .format_area import format_area
     from .format_cargo import format_cargo
     from .format_eps import format_eps
+    from .format_horario import format_horario
+    from .format_horario_detalle import format_horario_detalle
 
 __all__ = (
     "format_estado_activo",
@@ -74,6 +76,8 @@ __all__ = (
     "format_area",
     "format_cargo",
     "format_eps",
+    "format_horario",
+    "format_horario_detalle",
 )
 
 _FUNCTION_MODULES = {
@@ -133,6 +137,8 @@ _FUNCTION_MODULES = {
     "format_area": (".format_area", "format_area"),
     "format_cargo": (".format_cargo", "format_cargo"),
     "format_eps": (".format_eps", "format_eps"),
+    "format_horario": (".format_horario", "format_horario"),
+    "format_horario_detalle": (".format_horario_detalle", "format_horario_detalle"),
 }
 
 

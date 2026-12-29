@@ -33,6 +33,8 @@ from .functions import (
     format_area,
     format_cargo,
     format_eps,
+    format_horario,
+    format_horario_detalle,
 )
 from .functions.format_modelo import format_modelo
 
@@ -87,6 +89,12 @@ CARGOS = format_cargo(path_cargos=str(dict_files['cargos']))
 
 # EPS (RH)
 EPS = format_eps(path_eps=str(dict_files['eps']))
+
+# Horarios (RH)
+HORARIOS = format_horario(path_horarios=str(dict_files['grupos_horarios']))
+
+# Horario Detalle (RH)
+HORARIOS_DETALLE = format_horario_detalle(path_horarios=str(dict_files['grupos_horarios']))
 
 # Ajuste Inventario
 TIPO_ACTIVOS = format_tipo_activo(path=dict_files['tipos_activos'])
