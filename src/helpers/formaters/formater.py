@@ -22,7 +22,17 @@ from .functions import (
     format_tipo_software,
     format_tipo_puerto,
     format_sede,
-    format_detalle_asignacion
+    format_detalle_asignacion,
+    format_pais,
+    format_departamento,
+    format_ciudad,
+    format_persona_contacto,
+    format_persona_archivo,
+    format_persona_emergencia,
+    format_empresa,
+    format_area,
+    format_cargo,
+    format_eps,
 )
 from .functions.format_modelo import format_modelo
 
@@ -44,6 +54,9 @@ for elemento in ruta_modificada.glob("*.csv"):
 TIPO_IDENTIFICACION = format_tipo_identificacion(
     path_terceros=str(dict_files['terceros'])
 )
+PAISES = format_pais()
+DEPARTAMENTOS = format_departamento()
+CIUDADES = format_ciudad()
 TIPO_GENERO = format_tipo_genero()
 TIPO_ESTADO_RH = format_estado_rh()
 TIPO_ESTADO_CIVIL = format_estado_civil()
@@ -56,7 +69,24 @@ PERSONA = format_persona(
     list_civil=TIPO_ESTADO_CIVIL,
     list_estado=TIPO_ESTADO_RH
 )
-#SEDES = format_sede(path=dict_files['sedes'])
+PERSONA_CONTACTO = format_persona_contacto(
+    path_terceros=str(dict_files['terceros']),
+    lista_ciudades=CIUDADES,
+)
+PERSONA_ARCHIVOS = format_persona_archivo(list_personas=PERSONA)
+PERSONA_EMERGENCIA = format_persona_emergencia(
+    path_terceros=str(dict_files['terceros'])
+)
+
+# Empresas y áreas (RH)
+EMPRESAS = format_empresa(lista_ciudades=CIUDADES)
+AREAS = format_area(list_empresas=EMPRESAS)
+
+# Cargos (RH)
+CARGOS = format_cargo(path_cargos=str(dict_files['cargos']))
+
+# EPS (RH)
+EPS = format_eps(path_eps=str(dict_files['eps']))
 
 # Ajuste Inventario
 TIPO_ACTIVOS = format_tipo_activo(path=dict_files['tipos_activos'])

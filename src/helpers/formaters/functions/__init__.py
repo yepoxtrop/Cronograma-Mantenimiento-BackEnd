@@ -27,6 +27,16 @@ if TYPE_CHECKING:
     from .format_tipo_genero import format_tipo_genero
     from .format_tipo_identificacion import format_tipo_identificacion
     from .format_detalle_asignacion import format_detalle_asignacion
+    from .format_pais import format_pais
+    from .format_departamento import format_departamento
+    from .format_ciudad import format_ciudad
+    from .format_persona_contacto import format_persona_contacto
+    from .format_persona_archivo import format_persona_archivo
+    from .format_persona_emergencia import format_persona_emergencia
+    from .format_empresa import format_empresa
+    from .format_area import format_area
+    from .format_cargo import format_cargo
+    from .format_eps import format_eps
 
 __all__ = (
     "format_estado_activo",
@@ -54,6 +64,16 @@ __all__ = (
     "format_instalaciones",
     "format_puesto_trabajo",
     "format_detalle_asignacion",
+    "format_pais",
+    "format_departamento",
+    "format_ciudad",
+    "format_persona_contacto",
+    "format_persona_archivo",
+    "format_persona_emergencia",
+    "format_empresa",
+    "format_area",
+    "format_cargo",
+    "format_eps",
 )
 
 _FUNCTION_MODULES = {
@@ -103,6 +123,16 @@ _FUNCTION_MODULES = {
         ".format_detalle_asignacion",
         "format_detalle_asignacion",
     ),
+    "format_pais": (".format_pais", "format_pais"),
+    "format_departamento": (".format_departamento", "format_departamento"),
+    "format_ciudad": (".format_ciudad", "format_ciudad"),
+    "format_persona_contacto": (".format_persona_contacto", "format_persona_contacto"),
+    "format_persona_archivo": (".format_persona_archivo", "format_persona_archivo"),
+    "format_persona_emergencia": (".format_persona_emergencia", "format_persona_emergencia"),
+    "format_empresa": (".format_empresa", "format_empresa"),
+    "format_area": (".format_area", "format_area"),
+    "format_cargo": (".format_cargo", "format_cargo"),
+    "format_eps": (".format_eps", "format_eps"),
 }
 
 
