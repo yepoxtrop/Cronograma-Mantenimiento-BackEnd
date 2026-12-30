@@ -1,48 +1,45 @@
 from datetime import datetime
 from pathlib import Path
+import csv
 
-from ..classes.rh_schema import PersonaArchivos
 
-
-def format_persona_archivo(list_personas: list) -> list[PersonaArchivos]:
+def format_persona_archivo(list_personas: list) -> list:
     """
-    Genera un archivo de foto por cada persona.
+    Crea los archivos de persona con datos hardcodeados.
     
-    Para cada persona en la lista crea un registro con:
-      - TipoArchivo: Foto
-      - NombreArchivo: [numero_documento].png
-      - RutaArchivo: /home/pictures/rh/[numero_documento].png
-      - IdEstado: 1
+    Recibe la lista de personas generadas previamente.
     
-    Recibe la lista de objetos Persona (no lee archivos CSV).
+    Retorna lista de diccionarios y escribe cambios/PersonaArchivo.csv.
     """
-    list_persona_archivos: list[PersonaArchivos] = []
+    if not list_personas:
+        return []
+
+    list_archivos = []
     contador = 1
 
     for persona in list_personas:
-        nombre_archivo = f"{persona.NumeroDocumento}.png"
+        nombre_archivo = f"{persona['NumeroDocumento']}.png"
         ruta_archivo = f"/home/pictures/rh/{nombre_archivo}"
 
-        list_persona_archivos.append(
-            PersonaArchivos(
-                Id=contador,
-                IdPersona=persona.Id,
-                TipoArchivo="Foto",
-                NombreArchivo=nombre_archivo,
-                RutaArchivo=ruta_archivo,
-                FechaCarga=datetime.now(),
-                IdEstado=1,
-                CreadoEn=datetime.now(),
-                ActualizadoEn=None,
-            )
-        )
+        list_archivos.append({
+            "Id": contador,
+            "IdPersona": persona["Id"],
+            "TipoArchivo": "Foto",
+            "NombreArchivo": nombre_archivo,
+            "RutaArchivo": ruta_archivo,
+            "FechaCarga": datetime.now(),
+            "IdEstado": 1,
+            "CreadoEn": datetime.now(),
+            "ActualizadoEn": None,
+        })
         contador += 1
 
     path = Path(__file__).resolve()
-    path_nuevo = path.parent.parent / 'changes' / 'PersonaArchivos.csv'
-    PersonaArchivos.write_content(
-        path=str(path_nuevo),
-        lista_objetos=list_persona_archivos
-    )
+    path_nuevo = path.parent.parent / "changes" / "PersonaArchivo.csv"
+    with open(path_nuevo, "w", encoding="utf-8", newline="") as libro:
+        if list_archivos:
+            escritor = csv.DictWriter(libro, fieldnames=list(list_archivos[0].keys()), lineterminator="\n")
+            escritor.writeheader()
+            escritor.writerows(list_archivos)
 
-    return list_persona_archivos
+    return list_archivos

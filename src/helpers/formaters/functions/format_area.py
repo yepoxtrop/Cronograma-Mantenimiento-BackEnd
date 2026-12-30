@@ -1,57 +1,51 @@
 from datetime import datetime
 from pathlib import Path
+import csv
 
-from ..classes.rh_schema import Area
 
-
-def format_area(list_empresas: list) -> list[Area]:
+def format_area(path_areas: str, list_empresas: list) -> list:
     """
-    Crea registros de área organizacional asociados a empresas.
+    Crea los registros de área con datos del archivo CSV de áreas.
     
-    Recibe la lista de empresas (generada por format_empresa.py) para
-    asociar cada área a su empresa correspondiente.
+    Recibe la ruta del archivo de áreas y la lista de empresas generadas previamente.
     
-    Crea áreas básicas para cada empresa:
-      - Administración
-      - Operaciones  
-      - Tecnología
-      - Talento Humano
+    Retorna lista de diccionarios y escribe cambios/Area.csv.
     """
-    list_areas: list[Area] = []
+    if not list_empresas:
+        return []
+
+    list_areas = []
     contador = 1
 
-    nombres_area = ["Administración", "Operaciones", "Tecnología", "Talento Humano"]
-    descripciones = [
-        "Área administrativa de la empresa",
-        "Área de operaciones y producción",
-        "Área de tecnología e innovación",
-        "Área de talento humano y bienestar",
-    ]
+    with open(path_areas, 'r', encoding='utf-8') as file:
+        reader = csv.reader(file, delimiter=',')
+        for cont, row in enumerate(reader, start=1):
+            if not row or not row[0].strip():
+                continue
 
-    for empresa in list_empresas:
-        empresa_id = getattr(empresa, 'Id', None)
-        if not empresa_id:
-            continue
+            id_area = int(row[0])
+            nombre_area = row[1].strip() if len(row) > 1 else ""
 
-        for idx, nombre_area in enumerate(nombres_area):
-            list_areas.append(
-                Area(
-                    Id=contador,
-                    IdEmpresa=empresa_id,
-                    NombreArea=nombre_area,
-                    Descripcion=descripciones[idx],
-                    IdEstado=1,
-                    CreadoEn=datetime.now(),
-                    ActualizadoEn=None,
-                )
-            )
+            # Asignar empresa de forma cíclica (round-robin)
+            id_empresa = list_empresas[(contador - 1) % len(list_empresas)]["Id"]
+
+            list_areas.append({
+                "Id": id_area,
+                "IdEmpresa": id_empresa,
+                "NombreArea": nombre_area,
+                "Descripcion": "",
+                "IdEstado": 1,
+                "CreadoEn": datetime.now(),
+                "ActualizadoEn": None,
+            })
             contador += 1
 
     path = Path(__file__).resolve()
-    path_nuevo = path.parent.parent / 'changes' / 'Area.csv'
-    Area.write_content(
-        path=str(path_nuevo),
-        lista_objetos=list_areas
-    )
+    path_nuevo = path.parent.parent / "changes" / "Area.csv"
+    with open(path_nuevo, "w", encoding="utf-8", newline="") as libro:
+        if list_areas:
+            escritor = csv.DictWriter(libro, fieldnames=list(list_areas[0].keys()), lineterminator="\n")
+            escritor.writeheader()
+            escritor.writerows(list_areas)
 
     return list_areas

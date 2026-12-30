@@ -1,41 +1,39 @@
-import csv
+from datetime import datetime
 from pathlib import Path
+import csv
 
-from ..classes.rh_schema import TipoIdentificacion
 
-
-def format_tipo_identificacion(path_terceros: str) -> list[TipoIdentificacion]:
-    descripciones_por_codigo = {
-        "CC": "Cedula Ciudadania",
-        "CE": "Cedula Extranjeria",
-        "TI": "Tarjeta Identidad",
-    }
-    descripciones: list[str] = []
-    descripciones_vistas: set[str] = set()
-
-    with open(path_terceros, "r", encoding="utf-8-sig", newline="") as file:
-        reader = csv.reader(file, delimiter=",")
-        for row in reader:
-            if len(row) < 2:
-                continue
-            descripcion = descripciones_por_codigo.get(row[1].strip(), "Particular")
-            if descripcion not in descripciones_vistas:
-                descripciones.append(descripcion)
-                descripciones_vistas.add(descripcion)
-
-    for descripcion in ("NIT", "Pasaporte"):
-        if descripcion not in descripciones_vistas:
-            descripciones.append(descripcion)
-            descripciones_vistas.add(descripcion)
-
-    list_tipo_identificacion = [
-        TipoIdentificacion(Id=cont, Descripcion=descripcion)
-        for cont, descripcion in enumerate(descripciones, start=1)
+def format_tipo_identificacion() -> list:
+    """
+    Crea los registros de tipos de identificación con datos hardcodeados.
+    
+    Retorna lista de diccionarios y escribe cambios/TipoIdentificacion.csv.
+    """
+    tipos = [
+        (1, "Cédula de Ciudadanía", "CC"),
+        (2, "Cédula de Extranjería", "CE"),
+        (3, "Tarjeta de Identidad", "TI"),
+        (4, "Pasaporte", "PA"),
+        (5, "Registro Civil", "RC"),
+        (6, "NIT", "NIT"),
+        (7, "Otro", "OTRO"),
     ]
+
+    list_tipos = []
+    for id_tipo, nombre, codigo in tipos:
+        list_tipos.append({
+            "Id": id_tipo,
+            "Descripcion": nombre,
+            "CreadoEn": datetime.now(),
+            "ActualizadoEn": None,
+        })
+
     path = Path(__file__).resolve()
     path_nuevo = path.parent.parent / "changes" / "TipoIdentificacion.csv"
-    TipoIdentificacion.write_content(
-        path=path_nuevo,
-        lista_objetos=list_tipo_identificacion,
-    )
-    return list_tipo_identificacion
+    with open(path_nuevo, "w", encoding="utf-8", newline="") as libro:
+        if list_tipos:
+            escritor = csv.DictWriter(libro, fieldnames=list(list_tipos[0].keys()), lineterminator="\n")
+            escritor.writeheader()
+            escritor.writerows(list_tipos)
+
+    return list_tipos

@@ -39,6 +39,29 @@ if TYPE_CHECKING:
     from .format_eps import format_eps
     from .format_horario import format_horario
     from .format_horario_detalle import format_horario_detalle
+    from .format_componente import format_componente
+    from .format_areas_sede import format_area_sede
+    from .format_instalaciones import format_instalaciones
+    from .format_puestos_trabajo import format_puesto_trabajo
+    from .format_fondo import format_fondo
+    from .format_tipo_contrato import format_tipo_contrato
+    from .format_tipo_identificacion import format_tipo_identificacion
+    from .format_tipo_genero import format_tipo_genero
+    from .format_estado_civil import format_estado_civil
+    from .format_estado import format_estado
+    from .format_tipo_novedad import format_tipo_novedad
+    from .format_tipo_relacion_contractual import format_tipo_relacion_contractual
+    from .format_arl import format_arl
+    from .format_cuenta_cobro import format_cuenta_cobro
+    from .format_cuenta_cobro_archivo import format_cuenta_cobro_archivo
+    from .format_cuenta_cobro_detalle import format_cuenta_cobro_detalle
+    from .format_cuenta_cobro_estado_historico import format_cuenta_cobro_estado_historico
+    from .format_persona_contrato_historico import format_persona_contrato_historico
+    from .format_persona_empresa_historico import format_persona_empresa_historico
+    from .format_persona_identidad import format_persona_identidad
+    from .format_remuneracion_concepto import format_remuneracion_concepto
+    from .format_remuneracion import format_remuneracion
+    from .format_supervisor_empresa import format_supervisor_empresa
 
 __all__ = (
     "format_estado_activo",
@@ -78,6 +101,29 @@ __all__ = (
     "format_eps",
     "format_horario",
     "format_horario_detalle",
+    "format_componente",
+    "format_area_sede",
+    "format_instalaciones",
+    "format_puesto_trabajo",
+    "format_fondo",
+    "format_tipo_contrato",
+    "format_tipo_identificacion",
+    "format_tipo_genero",
+    "format_estado_civil",
+    "format_estado",
+    "format_tipo_novedad",
+    "format_tipo_relacion_contractual",
+    "format_arl",
+    "format_cuenta_cobro",
+    "format_cuenta_cobro_archivo",
+    "format_cuenta_cobro_detalle",
+    "format_cuenta_cobro_estado_historico",
+    "format_persona_contrato_historico",
+    "format_persona_empresa_historico",
+    "format_persona_identidad",
+    "format_remuneracion_concepto",
+    "format_remuneracion",
+    "format_supervisor_empresa",
 )
 
 _FUNCTION_MODULES = {
@@ -139,6 +185,29 @@ _FUNCTION_MODULES = {
     "format_eps": (".format_eps", "format_eps"),
     "format_horario": (".format_horario", "format_horario"),
     "format_horario_detalle": (".format_horario_detalle", "format_horario_detalle"),
+    "format_componente": (".format_componente", "format_componente"),
+    "format_area_sede": (".format_areas_sede", "format_area_sede"),
+    "format_instalaciones": (".format_instalaciones", "format_instalaciones"),
+    "format_puesto_trabajo": (".format_puestos_trabajo", "format_puesto_trabajo"),
+    "format_fondo": (".format_fondo", "format_fondo"),
+    "format_tipo_contrato": (".format_tipo_contrato", "format_tipo_contrato"),
+    "format_tipo_identificacion": (".format_tipo_identificacion", "format_tipo_identificacion"),
+    "format_tipo_genero": (".format_tipo_genero", "format_tipo_genero"),
+    "format_estado_civil": (".format_estado_civil", "format_estado_civil"),
+    "format_estado": (".format_estado", "format_estado"),
+    "format_tipo_novedad": (".format_tipo_novedad", "format_tipo_novedad"),
+    "format_tipo_relacion_contractual": (".format_tipo_relacion_contractual", "format_tipo_relacion_contractual"),
+    "format_arl": (".format_arl", "format_arl"),
+    "format_cuenta_cobro": (".format_cuenta_cobro", "format_cuenta_cobro"),
+    "format_cuenta_cobro_archivo": (".format_cuenta_cobro_archivo", "format_cuenta_cobro_archivo"),
+    "format_cuenta_cobro_detalle": (".format_cuenta_cobro_detalle", "format_cuenta_cobro_detalle"),
+    "format_cuenta_cobro_estado_historico": (".format_cuenta_cobro_estado_historico", "format_cuenta_cobro_estado_historico"),
+    "format_persona_contrato_historico": (".format_persona_contrato_historico", "format_persona_contrato_historico"),
+    "format_persona_empresa_historico": (".format_persona_empresa_historico", "format_persona_empresa_historico"),
+    "format_persona_identidad": (".format_persona_identidad", "format_persona_identidad"),
+    "format_remuneracion_concepto": (".format_remuneracion_concepto", "format_remuneracion_concepto"),
+    "format_remuneracion": (".format_remuneracion", "format_remuneracion"),
+    "format_supervisor_empresa": (".format_supervisor_empresa", "format_supervisor_empresa"),
 }
 
 

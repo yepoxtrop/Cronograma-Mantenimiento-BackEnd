@@ -1,28 +1,38 @@
+from datetime import datetime
 from pathlib import Path
+import csv
 
-from ..classes.rh_schema import EstadoCivil
 
+def format_estado_civil() -> list:
+    """
+    Crea los registros de estados civiles con datos hardcodeados.
+    
+    Retorna lista de diccionarios y escribe cambios/EstadoCivil.csv.
+    """
+    estados_civiles = [
+        (1, "Soltero/a"),
+        (2, "Casado/a"),
+        (3, "Divorciado/a"),
+        (4, "Viudo/a"),
+        (5, "Unión Libre"),
+        (6, "No especificado"),
+    ]
 
-def format_estado_civil() -> list[EstadoCivil]:
-    descripciones = (
-        "Soltero(a)",
-        "Casado(a)",
-        "Unión Libre",
-        "Divorciado(a)",
-        "Viudo(a)",
-        "No especificado",
-    )
-
-    list_estados_civiles: list[EstadoCivil] = []
-    for cont, descripcion in enumerate(descripciones, start=1):
-        list_estados_civiles.append(
-            EstadoCivil(Id=cont, Descripcion=descripcion)
-        )
+    list_estados = []
+    for id_estado, nombre in estados_civiles:
+        list_estados.append({
+            "Id": id_estado,
+            "Descripcion": nombre,
+            "CreadoEn": datetime.now(),
+            "ActualizadoEn": None,
+        })
 
     path = Path(__file__).resolve()
     path_nuevo = path.parent.parent / "changes" / "EstadoCivil.csv"
-    EstadoCivil.write_content(
-        path=path_nuevo,
-        lista_objetos=list_estados_civiles,
-    )
-    return list_estados_civiles
+    with open(path_nuevo, "w", encoding="utf-8", newline="") as libro:
+        if list_estados:
+            escritor = csv.DictWriter(libro, fieldnames=list(list_estados[0].keys()), lineterminator="\n")
+            escritor.writeheader()
+            escritor.writerows(list_estados)
+
+    return list_estados

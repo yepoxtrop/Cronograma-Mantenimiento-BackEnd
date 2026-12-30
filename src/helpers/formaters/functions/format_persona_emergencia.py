@@ -1,25 +1,17 @@
-import csv
 from datetime import datetime
 from pathlib import Path
+import csv
 
-from ..classes.rh_schema import PersonaEmergencia
 
-
-def format_persona_emergencia(path_terceros: str) -> list[PersonaEmergencia]:
+def format_persona_emergencia(path_terceros: str) -> list:
     """
-    Formatea contactos de emergencia por cada persona.
+    Crea los registros de contacto de emergencia con datos hardcodeados.
     
-    Para cada persona en terceros.csv crea un registro con:
-      - IdPersona: del campo row[0]
-      - NombreContacto: "Fulano"
-      - Parentesco: "Indefinido"
-      - Telefono: del campo row[12], formateado según reglas específicas
-      - Direccion: None
-      - IdEstado: 1
+    Recibe la ruta del archivo de terceros.
     
-    Recibe la ruta del CSV de terceros (no usa archivos generados).
+    Retorna lista de diccionarios y escribe cambios/PersonaEmergencia.csv.
     """
-    list_personas_emergencia: list[PersonaEmergencia] = []
+    list_personas_emergencia: list = []
 
     with open(path_terceros, 'r', encoding='utf-8') as file:
         reader = csv.reader(file, delimiter=',')
@@ -30,46 +22,34 @@ def format_persona_emergencia(path_terceros: str) -> list[PersonaEmergencia]:
             id_persona = int(row[0]) if row[0].strip() else cont
             telefono_raw = row[12] if len(row) > 12 else ''
 
-            telefono_formateado = format_telefono_emergencia(telefono_raw)
+            telefono_formateado = formatear_telefono_emergencia(telefono_raw)
 
-            list_personas_emergencia.append(
-                PersonaEmergencia(
-                    Id=cont,
-                    IdPersona=id_persona,
-                    NombreContacto="Fulano",
-                    Parentesco="Indefinido",
-                    Telefono=telefono_formateado,
-                    Direccion=None,
-                    IdEstado=1,
-                    CreadoEn=datetime.now(),
-                    ActualizadoEn=None,
-                )
-            )
+            list_personas_emergencia.append({
+                "Id": cont,
+                "IdPersona": id_persona,
+                "NombreContacto": "Fulano",
+                "Parentesco": "Indefinido",
+                "Telefono": telefono_formateado,
+                "Direccion": None,
+                "IdEstado": 1,
+                "CreadoEn": datetime.now(),
+                "ActualizadoEn": None,
+            })
 
     path = Path(__file__).resolve()
     path_nuevo = path.parent.parent / 'changes' / 'PersonaEmergencia.csv'
-    PersonaEmergencia.write_content(
-        path=str(path_nuevo),
-        lista_objetos=list_personas_emergencia
-    )
+    with open(path_nuevo, "w", encoding="utf-8", newline="") as libro:
+        if list_personas_emergencia:
+            escritor = csv.DictWriter(libro, fieldnames=list(list_personas_emergencia[0].keys()), lineterminator="\n")
+            escritor.writeheader()
+            escritor.writerows(list_personas_emergencia)
 
     return list_personas_emergencia
 
 
-def format_telefono_emergencia(telefono: str) -> str | None:
+def formatear_telefono_emergencia(telefono: str) -> str | None:
     """
-    Formatea el teléfono de emergencia según reglas específicas:
-    
-    Reglas de exclusión (retorna None):
-      - NULL, "", "No registra", "NO", "No tiene", "no", "0", "000000",
-        "5,73207E+11", "SIN DEFINIR", "NO REGISTRA", "NO REPORTA",
-        "N0'", "No tiene"
-    
-    Reglas de formateo (retorna solo el número principal):
-      - Quitar espacios, guiones
-      - Si tiene texto después del número (ej. "Hermano Vladimir Caro"), tomar solo el número
-      - Si tiene formato "numero - texto", tomar el número
-      - Si tiene formato "numero - numero", tomar el último número
+    Formatea el teléfono de emergencia según reglas específicas.
     """
     if not telefono:
         return None
@@ -87,7 +67,7 @@ def format_telefono_emergencia(telefono: str) -> str | None:
     if telefono.upper() in valores_nulos:
         return None
 
-    # Detectar notación científica (ej. 5,73207E+11)
+    # Detectar notación científica
     if 'E+' in telefono.upper() or 'e+' in telefono.upper():
         return None
 
@@ -102,7 +82,6 @@ def format_telefono_emergencia(telefono: str) -> str | None:
         if not partes:
             return None
         # Tomar la parte más larga (el número principal)
-        # Si hay una parte que es claramente texto (no numérica), descartarla
         partes_numericas = [p for p in partes if p.isdigit()]
         if partes_numericas:
             # Tomar el número más largo como principal
@@ -111,7 +90,6 @@ def format_telefono_emergencia(telefono: str) -> str | None:
             return None
     else:
         # Sin guiones: quitar todo lo que no sea dígito al principio
-        # Tomar solo los dígitos iniciales
         digitos = ''
         for c in telefono:
             if c.isdigit():
