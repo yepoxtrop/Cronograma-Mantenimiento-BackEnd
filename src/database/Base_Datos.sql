@@ -1,10 +1,10 @@
 /* Crear base de datos */
-IF DB_ID(N'Inventario_Core') IS NULL
+IF DB_ID(N'[Gestion_Organizacional_Core]') IS NULL
 BEGIN
-    CREATE DATABASE [Inventario_Core];
+    CREATE DATABASE [Gestion_Organizacional_Core];
 END
 GO
-USE [Inventario_Core];
+USE [Gestion_Organizacional_Core];
 GO
 
 -- Configuraciones requeridas por los índices únicos filtrados.

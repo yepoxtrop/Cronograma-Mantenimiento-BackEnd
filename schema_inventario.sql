@@ -9,7 +9,7 @@
    - NO existen tablas de proyección: EMPLEADO_REF y SEDES_REF se eliminan.
    - Única relación entre esquemas: [inventario].[ASIGNACION].[empleado_id] ->
      [gestion_humana].[PERSONA].[Id].
-   - AREAS_SEDE, INSTALACIONES y ASIGNACION tienen sede_id como FK hacia
+   - INSTALACIONES y ASIGNACION tienen sede_id como FK hacia
      [gestion_humana].[SEDE]([Id]).
    - Todas las tablas incluyen los campos de auditoría CreadoEn, CreadoPor,
      ActualizadoEn, ActualizadoPor, EliminadoEn, EliminadoPor, IpOrigen y
@@ -287,23 +287,6 @@ GO
 CREATE INDEX [IX_usuario_id_persona] ON [inventario].[usuario] ([id_persona]);
 GO
 
--- Área organizacional; agrupa puestos de trabajo.
-CREATE TABLE [inventario].[AREAS_SEDE] (
-    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_AREAS_SEDE] PRIMARY KEY,
-    [area_sede] VARCHAR(150) NOT NULL,
-    [sede_id] INT NULL,
-    [observacion] VARCHAR(MAX) NULL,
-    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_AREAS_SEDE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
-    [CreadoPor] INT NULL,
-    [ActualizadoEn] DATETIME2 NULL,
-    [ActualizadoPor] INT NULL,
-    [EliminadoEn] DATETIME2 NULL,
-    [EliminadoPor] INT NULL,
-    [IpOrigen] VARCHAR(45) NULL,
-    [AgenteUsuario] VARCHAR(500) NULL
-);
-GO
-
 -- Instalaciones / sedes físicas de la empresa.
 CREATE TABLE [inventario].[INSTALACIONES] (
     [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_INSTALACIONES] PRIMARY KEY,
@@ -400,6 +383,25 @@ CREATE TABLE [inventario].[SOFTWARE] (
     [editorial] VARCHAR(150) NULL,
     [observacion] VARCHAR(MAX) NULL,
     [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_SOFTWARE_CreadoEn] DEFAULT (SYSUTCDATETIME()),
+    [CreadoPor] INT NULL,
+    [ActualizadoEn] DATETIME2 NULL,
+    [ActualizadoPor] INT NULL,
+    [EliminadoEn] DATETIME2 NULL,
+    [EliminadoPor] INT NULL,
+    [IpOrigen] VARCHAR(45) NULL,
+    [AgenteUsuario] VARCHAR(500) NULL
+);
+-- Composición software: relación entre activos y software instalado.
+CREATE TABLE [inventario].[COMPOSICION_SW] (
+    [id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_COMPOSICION_SW] PRIMARY KEY,
+    [activo_id] INT NOT NULL,
+    [software_id] INT NOT NULL,
+    [versión_instalada] VARCHAR(50) NULL,
+    [licencia] VARCHAR(150) NULL,
+    [ruta_instalador] VARCHAR(MAX) NULL,
+    [fecha_instalacion] DATE NULL,
+    [observacion] VARCHAR(MAX) NULL,
+    [CreadoEn] DATETIME2 NOT NULL CONSTRAINT [DF_COMPOSICION_SW_CreadoEn] DEFAULT (SYSUTCDATETIME()),
     [CreadoPor] INT NULL,
     [ActualizadoEn] DATETIME2 NULL,
     [ActualizadoPor] INT NULL,
@@ -538,9 +540,12 @@ ALTER TABLE [inventario].[MODELO_ACTIVO] ADD CONSTRAINT [FK_MODELO_ACTIVO_marca_
 GO
 ALTER TABLE [inventario].[PUESTOS_TRABAJO] ADD CONSTRAINT [FK_PUESTOS_TRABAJO_instalacion_sede_id] FOREIGN KEY ([instalacion_sede_id]) REFERENCES [inventario].[INSTALACIONES]([id]);
 GO
-ALTER TABLE [inventario].[AREAS_SEDE] ADD CONSTRAINT [FK_AREAS_SEDE_sede_id] FOREIGN KEY ([sede_id]) REFERENCES [gestion_humana].[SEDE]([Id]);
-GO
 ALTER TABLE [inventario].[INSTALACIONES] ADD CONSTRAINT [FK_INSTALACIONES_sede_id] FOREIGN KEY ([sede_id]) REFERENCES [gestion_humana].[SEDE]([Id]);
+GO
+
+ALTER TABLE [inventario].[COMPOSICION_SW] ADD CONSTRAINT [FK_COMPOSICION_SW_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]);
+GO
+ALTER TABLE [inventario].[COMPOSICION_SW] ADD CONSTRAINT [FK_COMPOSICION_SW_software_id] FOREIGN KEY ([software_id]) REFERENCES [inventario].[SOFTWARE]([id]);
 GO
 
 ALTER TABLE [inventario].[DETALLE_PUERTO] ADD CONSTRAINT [FK_DETALLE_PUERTO_activo_id] FOREIGN KEY ([activo_id]) REFERENCES [inventario].[ACTIVO]([id]);
@@ -634,8 +639,6 @@ ALTER TABLE [inventario].[TIPO_MANTENIMIENTO] ADD CONSTRAINT [UQ_TIPO_MANTENIMIE
 GO
 ALTER TABLE [inventario].[ESTADO_MANTENIMIENTO] ADD CONSTRAINT [UQ_ESTADO_MANTENIMIENTO_estado_mantenimiento] UNIQUE ([estado_mantenimiento]);
 GO
-ALTER TABLE [inventario].[AREAS_SEDE] ADD CONSTRAINT [UQ_AREAS_SEDE_area_sede] UNIQUE ([area_se]);
-GO
 ALTER TABLE [inventario].[PUESTOS_TRABAJO] ADD CONSTRAINT [UQ_PUESTOS_TRABAJO_puesto_instalacion] UNIQUE ([puesto], [instalacion_sede_id]);
 GO
 CREATE UNIQUE INDEX [UQ_ACTIVO_serial] ON [inventario].[ACTIVO] ([serial]) WHERE [serial] IS NOT NULL;
@@ -696,11 +699,13 @@ CREATE INDEX [IX_COMPONENTE_capacidad_id] ON [inventario].[COMPONENTE] ([capacid
 GO
 CREATE INDEX [IX_SOFTWARE_tipo_software_id] ON [inventario].[SOFTWARE] ([tipo_software_id]);
 GO
-CREATE INDEX [IX_AREAS_SEDE_sede_id] ON [inventario].[AREAS_SEDE] ([sede_id]);
-GO
 CREATE INDEX [IX_INSTALACIONES_sede_id] ON [inventario].[INSTALACIONES] ([sede_id]);
 GO
 CREATE INDEX [IX_ASIGNACION_sede_id] ON [inventario].[ASIGNACION] ([sede_id]);
+GO
+CREATE INDEX [IX_COMPOSICION_SW_activo_id] ON [inventario].[COMPOSICION_SW] ([activo_id]);
+GO
+CREATE INDEX [IX_COMPOSICION_SW_software_id] ON [inventario].[COMPOSICION_SW] ([software_id]);
 GO
 
 CREATE INDEX [IX_TIPO_PUERTO_nombre] ON [inventario].[TIPO_PUERTO] ([nombre]);

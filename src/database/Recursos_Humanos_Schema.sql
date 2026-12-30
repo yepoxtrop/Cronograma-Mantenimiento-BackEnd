@@ -17,17 +17,16 @@
         [inventario].[ASIGNACION].[empleado_id] -> [gestion_humana].[PERSONA].[Id]
         [inventario].[ASIGNACION].[sede_id] -> [gestion_humana].[SEDE].[Id]
         [inventario].[INSTALACIONES].[sede_id] -> [gestion_humana].[SEDE].[Id]
-        [inventario].[AREAS_SEDE].[sede_id] -> [gestion_humana].[SEDE].[Id]
    - Ejecutar sobre una base NUEVA (CREATE TABLE sin IF NOT EXISTS).
    - Los INSERT de catálogos no forman parte de este archivo.
    ====================================================================== */
 
-IF DB_ID(N'Inventario_Core') IS NULL
+IF DB_ID(N'[Gestion_Organizacional_Core]') IS NULL
 BEGIN
-    CREATE DATABASE [Inventario_Core];
+    CREATE DATABASE [Gestion_Organizacional_Core];
 END
 GO
-USE [Inventario_Core];
+USE [Gestion_Organizacional_Core];
 GO
 
 IF SCHEMA_ID(N'gestion_humana') IS NULL
